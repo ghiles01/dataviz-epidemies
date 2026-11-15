@@ -1,0 +1,48 @@
+# Lancer la base et l'API :           docker compose up -d --build
+# Lancer le pipeline de données :      docker compose run --rm pipeline tout
+# Le site se lance à part :            cd frontend && npm run dev
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-dataviz}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dataviz}
+      POSTGRES_DB: ${POSTGRES_DB:-dataviz}
+    ports:
+      - "5432:5432"
+    volumes:
+      - donnees-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-dataviz}"]
+      interval: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-dataviz}:${POSTGRES_PASSWORD:-dataviz}@db:5432/${POSTGRES_DB:-dataviz}
+      JWT_SECRET: ${JWT_SECRET:-cle-de-developpement-a-changer-en-production}
+      CORS_ORIGINES: ${CORS_ORIGINES:-http://localhost:5173}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  pipeline:
+    build: ./pipeline
+    profiles: ["outils"]   # ne démarre pas avec « up », seulement avec « run »
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-dataviz}:${POSTGRES_PASSWORD:-dataviz}@db:5432/${POSTGRES_DB:-dataviz}
+      DOSSIER_BRUT: /pipeline/donnees/brut
+      DOSSIER_EXPORT: /export
+    volumes:
+      - ./pipeline/donnees:/pipeline/donnees
+      - ./frontend/public/donnees:/export
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  donnees-postgres:

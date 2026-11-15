@@ -1,0 +1,24 @@
+# Cahier d'avancement
+
+> Fait partie du rendu final. Chaque semaine : ce qui a été fait, les décisions, les problèmes.
+> Ajouter les nouvelles entrées en haut.
+
+## Semaine du 09/11/2026
+
+**Fait**
+- Choix du sujet : « 40 ans d'épidémies en France » (grippe, gastro, varicelle — réseau Sentinelles).
+- 13/11 : présentation du sujet à l'enseignant.
+- Téléchargement des 6 fichiers Sentinelles (France et régions).
+- Mise en place du dépôt : pipeline, backend, frontend, documentation, CI.
+
+**Décisions**
+- Après le retour de l'enseignant : le projet devient une application avec backend,
+  qui croise plusieurs sources pour aboutir à des conclusions.
+- Croisements retenus : vaccination et virus en circulation (sous-types, souches du vaccin).
+- Deux espaces : visualisations publiques et tableau de bord réservé aux comptes ;
+  les conclusions sont publiées sous forme d'articles.
+- Tous les graphiques en D3.js ; site public sur GitHub Pages ; hébergement de l'API décidé en fin de projet.
+
+**Problèmes / questions ouvertes**
+- La série grippe Sentinelles s'arrête-t-elle en 2020 ?
+- Format des données de vaccination par région à vérifier.

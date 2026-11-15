@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Node
+node_modules/
+frontend/dist/
+
+# Secrets et environnement local
+.env
+frontend/.env
+frontend/.env.local
+
+# Données téléchargées par le pipeline (trop lourdes, retéléchargeables)
+pipeline/donnees/
+
+# Éditeurs et systèmes
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
