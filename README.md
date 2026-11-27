@@ -29,7 +29,8 @@ Sources ouvertes ──> pipeline/ (Python) ──> PostgreSQL ──> backend/ 
 | `backend/` | API : données, croisements, comptes, analyses, articles |
 | `frontend/` | Site public et tableau de bord — **tous les graphiques sont en D3.js** |
 | `contracts/` | Description de l'API (OpenAPI), générée par le backend |
-| `docs/` | Cadrage, cahier d'avancement, architecture, sources de données, guides |
+| `avancement/` | Cahier d'avancement : un fichier par étape du projet |
+| `docs/` | Cadrage, architecture, sources de données, guides |
 
 Détails : [docs/architecture.md](docs/architecture.md) · Sources : [docs/donnees.md](docs/donnees.md)
 
@@ -49,14 +50,13 @@ Qui fait quoi et règles de travail : [CONTRIBUTING.md](CONTRIBUTING.md).
 | Membre | Lot |
 |---|---|
 | Ghiles HACID | à compléter |
-| Membre 2 | à compléter |
+| Youcef HOUACHE | à compléter |
 | Membre 3 | à compléter |
-| Membre 4 | à compléter |
 
 ## Documents du rendu
 
 - [Document de cadrage](docs/cadrage.md)
-- [Cahier d'avancement](docs/cahier-avancement.md)
+- [Cahier d'avancement](avancement/)
 
 ## Sources des données
 

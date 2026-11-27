@@ -48,5 +48,6 @@ git push -u origin lot3/calendrier
 
 ## Cahier d'avancement
 
-Chaque semaine, chacun ajoute quelques lignes dans [docs/cahier-avancement.md](docs/cahier-avancement.md) :
+Le dossier [avancement/](avancement/) contient un fichier Markdown par étape du projet
+(`01-lancement.md`, `02-sujet-et-depot.md`, `03-cadrage.md`…). Pour chaque étape :
 ce qui a été fait, les décisions, les problèmes rencontrés. Il fait partie du rendu final.
