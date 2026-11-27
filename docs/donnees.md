@@ -1,50 +1,75 @@
 # Sources de données
 
-État au 15/11/2026. ✅ vérifié · ⚠️ à vérifier · ✍️ saisie manuelle
+État au 27/11/2026 : tous les fichiers ont été téléchargés et contrôlés.
+✅ vérifié · ✍️ saisie manuelle (`pipeline/donnees_manuelles/`)
+
+Les fichiers bruts vont dans `pipeline/donnees/brut/` (ignoré par git). Pour les retélécharger
+(cmd Windows, depuis ce dossier) :
+
+```
+curl -L -O https://www.sentiweb.fr/datasets/incidence-PAY-3.csv
+curl -L -O https://www.sentiweb.fr/datasets/incidence-PAY-6.csv
+curl -L -O https://www.sentiweb.fr/datasets/incidence-PAY-7.csv
+curl -L -O https://www.sentiweb.fr/datasets/incidence-RDD-3.csv
+curl -L -O https://www.sentiweb.fr/datasets/incidence-RDD-6.csv
+curl -L -O https://www.sentiweb.fr/datasets/incidence-RDD-7.csv
+curl -L -O https://www.sentiweb.fr/meta.json
+curl -L -o vaccination-region.csv https://datasantepubliquefrance.opendatasoft.com/api/explore/v2.1/catalog/datasets/couvertures-vaccinales-des-adolescents-et-adultes-depuis-2011-region/exports/csv
+curl -L -o vaccination-departement.csv https://datasantepubliquefrance.opendatasoft.com/api/explore/v2.1/catalog/datasets/couvertures-vaccinales-des-adolescent-et-adultes-departement/exports/csv
+curl -L -G "https://xmart-api-public.who.int/FLUMART/VIW_FNT" --data-urlencode "$format=csv" --data-urlencode "$filter=COUNTRY_CODE eq 'FRA'" --data-urlencode "$orderby=ISO_YEAR,ISO_WEEK" -o flunet-france.csv
+```
 
 ## Épidémies — réseau Sentinelles ✅
 
-Incidence hebdomadaire estimée à partir des médecins généralistes volontaires (Inserm, Sorbonne Université).
+Incidence hebdomadaire **estimée** (avec intervalle de confiance) à partir des médecins généralistes
+volontaires, France métropolitaine. Colonnes : `week, indicator, inc, inc_low, inc_up, inc100, inc100_low, inc100_up, geo_insee, geo_name`
+(1re ligne = commentaire, valeur manquante = `-`). Schéma : https://ns.sentiweb.fr/incidence/csv-schema-v1.json
 
-| Fichier | Maladie | Échelle |
-|---|---|---|
-| https://www.sentiweb.fr/datasets/incidence-PAY-3.csv | Grippe (syndromes grippaux) | France |
-| https://www.sentiweb.fr/datasets/incidence-RDD-3.csv | Grippe | Régions |
-| https://www.sentiweb.fr/datasets/incidence-PAY-6.csv | Diarrhée aiguë | France |
-| https://www.sentiweb.fr/datasets/incidence-RDD-6.csv | Diarrhée aiguë | Régions |
-| https://www.sentiweb.fr/datasets/incidence-PAY-7.csv | Varicelle | France |
-| https://www.sentiweb.fr/datasets/incidence-RDD-7.csv | Varicelle | Régions |
+| Fichier | Maladie | Période | Contrôle |
+|---|---|---|---|
+| incidence-PAY-3 | Grippe (syndromes grippaux) | 1984 s44 → 2026 s47 | 2 195 semaines, aucun trou, 1 valeur vide (1989 s19) |
+| incidence-PAY-6 | Diarrhée aiguë | 1990 s49 → 2026 s47 | complet |
+| incidence-PAY-7 | Varicelle | 1990 s49 → 2026 s47 | complet |
+| incidence-RDD-3/6/7 | Les mêmes, par région | idem | 13 régions ; valeurs vides seulement avant 2007 s29, surtout en Corse |
 
-- Colonnes : https://ns.sentiweb.fr/incidence/csv-schema-v1.json
-- Indicateurs : https://www.sentiweb.fr/meta.json
-- ⚠️ Les séries ne commencent pas la même année (grippe 1984, gastro et varicelle plus tard).
-- ⚠️ Depuis le Covid, la grippe est aussi suivie via les infections respiratoires aiguës (IRA) :
-  vérifier si la série grippe s'arrête en 2020.
-- ⚠️ Découpage régional (anciennes ou nouvelles régions) à vérifier dans `geo_insee`.
-- Ce sont des estimations avec intervalle de confiance, pas des comptages exhaustifs.
+- **Régions** : découpage 2016 (13 régions), codes INSEE 11, 24, 27, 28, 32, 44, 52, 53, 75, 76, 84, 93, 94.
+- **Rupture de 2020** (`meta.json`, indicateur 3) : depuis la semaine 2020-12, la grippe est estimée à partir d'une
+  partie du nouvel indicateur « infection respiratoire aiguë » (IRA, indicateur 25). La série continue, mais
+  la comparaison avec l'historique doit être faite avec prudence.
+- L'hiver en cours (2026-27) est incomplet : à exclure des comparaisons.
 
 ## Vaccination grippe — Santé publique France
 
-| Donnée | Source | État |
+| Donnée | Période grippe | Contrôle |
 |---|---|---|
-| National par groupe d'âge, saisons 2008-2009 à 2023-2024 | https://www.santepubliquefrance.fr/determinants-de-sante/vaccination/articles/donnees-de-couverture-vaccinale-grippe-par-groupe-d-age | ✅ ✍️ tableaux HTML à recopier |
-| Par région et par département | pages « Données infranationales de couverture vaccinale grippe » sur https://www.santepubliquefrance.fr/vaccination/donnees | ⚠️ saisons et format à vérifier |
-| Campagne semaine par semaine, par région (pharmacies, IQVIA) | jeux « Vaccination Grippe 2021-2022 » à « 2026-2027 » sur data.gouv.fr | ✅ CSV/JSON |
+| Odissé, par région (`vaccination-region.csv`, séparateur `;`) | `grip_moins65`, `grip_65plus` : 2016 → 2025 ; `grip_6574`, `grip_75plus` : 2022 → 2025 | ✅ 13 régions + 4 DOM, code `reg` = INSEE 2016 |
+| Odissé, par département (`vaccination-departement.csv`) | mêmes colonnes | ✅ 101 départements |
+| Nationale par groupe d'âge | 2008-09 → 2023-24, + 65 ans et plus en 2024-25 | ✅ ✍️ `couverture_vaccinale.csv` |
 
-Les séries nationales 2008-2016 et 2016-2024 n'ont pas la même source : elles ne sont pas complètement comparables.
+- L'année `an_mesure` *N* correspond à la saison *N*/*N*+1 (2024 = 2024-25, cohérent avec les 54 % nationaux publiés pour 2024-25).
+- Les séries nationales 2008-2016 (CnamTS, régime général) et 2016-2024 (SNDS, tous régimes) ne sont pas complètement comparables.
+- Pages : https://www.santepubliquefrance.fr/determinants-de-sante/vaccination/articles/donnees-de-couverture-vaccinale-grippe-par-groupe-d-age
 
-## Virus en circulation — OMS FluNet ⚠️
+## Virus en circulation — OMS FluNet ✅
 
-Virus grippaux détectés par sous-type, par pays et par semaine : https://www.who.int/tools/flunet
-Données publiques ; procédure d'export et noms de colonnes à vérifier sur le premier fichier.
+API publique : `https://xmart-api-public.who.int/FLUMART/VIW_FNT` (le paramètre `$orderby` est obligatoire).
+France, 1997 s1 → 2026 s47, 1 705 lignes.
+
+- Colonnes utiles : `ISO_YEAR, ISO_WEEK, ORIGIN_SOURCE, AH1N12009, AH1, AH3, ANOTSUBTYPED, INF_A, BVIC_*, BYAM, INF_B, INF_ALL`.
+- Depuis le passage à deux sources, **2 lignes par semaine** (`SENTINEL` et `NONSENTINEL`) : les additionner.
+- Seuls 14 à 44 % des virus sont sous-typés selon les saisons depuis 2010-11 (94 % en 2009-10, pandémie), et trop peu avant 2008-09.
+- Licence CC BY-NC-SA 3.0 IGO : citer l'OMS, usage non commercial.
 
 ## Composition des vaccins — OMS ✍️
 
-Souches recommandées chaque année pour l'hémisphère nord (recommandations de l'OMS).
+`souches_vaccinales.csv` : souches recommandées pour l'hémisphère Nord (vaccins à base d'œufs), 2008-09 → 2026-27.
+B/Yamagata : retrait recommandé depuis 2024-25 ; absent en 2026-27.
 
 ## Efficacité des vaccins ✍️
 
-Pas de jeu de données : valeurs à relever dans les publications, saison par saison, avec la source.
+`efficacite_vaccinale.csv` : efficacité globale par saison (CDC, US Flu VE Network), 2008-09 → 2025-26,
+utilisée comme **proxy** (même composition de vaccin, population américaine). 2020-21 non estimée ;
+2024-25 et 2025-26 préliminaires. Source : https://www.cdc.gov/flu-vaccines-work/php/effectiveness-studies/past-seasons-estimates.html
 
 ## Pistes non retenues pour l'instant
 
