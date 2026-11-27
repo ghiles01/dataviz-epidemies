@@ -130,9 +130,33 @@ Règles communes : une seule échelle par axe (jamais deux axes Y), info-bulle a
 
 ## 8. Esquisses initiales
 
-*À intégrer : photos des esquisses papier ou exports Excalidraw des 4 vues ci-dessus et du tableau de bord.*
+### Maquettes numériques
 
-<!-- Exemple : ![Calendrier des épidémies](images/esquisse-calendrier.png) -->
+Dessinées en D3.js avec les **vraies données** (Sentinelles, Santé publique France, FluNet, OMS, CDC), pour vérifier que chaque vue est lisible avant de la coder. Les pastilles violettes numérotées décrivent les interactions prévues.
+
+**1. Calendrier des épidémies (T1).** 42 hivers × 52 semaines. La ligne pointillée marque la rupture de méthode de mars 2020.
+
+![Maquette 1 — calendrier des épidémies](images/maquette-1-calendrier.png)
+
+**2. Comparateur de saisons (T1).** Deux hivers en couleur, les autres en gris, la médiane 2000-2020 en pointillés, et une fiche avec le classement de l'hiver.
+
+![Maquette 2 — comparateur de saisons](images/maquette-2-comparateur.png)
+
+**3. Vaccination et force de l'hiver par région (T2).** Carte et nuage de points liés, curseur de saison, coefficient de corrélation avec son avertissement.
+
+![Maquette 3 — vaccination et pic de grippe par région](images/maquette-3-vaccination-regions.png)
+
+**4. Virus et vaccin (T3).** Trois graphiques alignés sur les mêmes saisons, chacun avec sa propre échelle (pas de double axe) : intensité, sous-types, efficacité. Les ▲ marquent les changements de souche H3N2.
+
+![Maquette 4 — virus, vaccin et intensité](images/maquette-4-virus-et-vaccin.png)
+
+**5. Tableau de bord (analystes et admin).** Analyses enregistrées, rédaction d'un article avec un graphique inséré, validation par un administrateur.
+
+![Maquette 5 — tableau de bord](images/maquette-5-tableau-de-bord.png)
+
+### Esquisses papier
+
+*À ajouter après la séance de conception en équipe (méthode des 5 feuilles du cours). Déroulé : [docs/guides/02_esquisses.md](https://github.com/ghiles01/dataviz-epidemies/blob/main/docs/guides/02_esquisses.md).*
 
 ---
 
@@ -144,3 +168,4 @@ Règles communes : une seule échelle par axe (jamais deux axes Y), info-bulle a
 - OMS, FluNet : https://www.who.int/tools/flunet
 - OMS / EMA, composition des vaccins 2026-27 : https://www.ema.europa.eu/et/news/eu-recommendations-2026-2027-seasonal-flu-vaccine-composition
 - CDC, efficacité vaccinale des saisons passées : https://www.cdc.gov/flu-vaccines-work/php/effectiveness-studies/past-seasons-estimates.html
+- Contours des régions (maquette 3) : france-geojson, https://github.com/gregoiredavid/france-geojson

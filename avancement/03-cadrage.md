@@ -8,6 +8,8 @@
   efficacité vaccinale (2008-09 → 2025-26).
 - `docs/donnees.md` mis à jour avec les résultats des contrôles et les commandes de téléchargement.
 - Document de cadrage rédigé (`docs/cadrage.md`), à publier sur le Wiki.
+- Maquettes numériques des 4 vues et du tableau de bord, dessinées en D3 avec les vraies données (`docs/images/`).
+- Fiche pour la séance d'esquisses papier (`docs/guides/02_esquisses.md`).
 
 **Décisions**
 - La série grippe Sentinelles continue après 2020 (estimée à partir de l'indicateur IRA) :
@@ -19,4 +21,4 @@
 **Problèmes / questions ouvertes**
 - Le premier lien FluNet était périmé : nouvelle API OMS (paramètre `$orderby` obligatoire).
 - Peu de virus sous-typés dans FluNet (14 à 44 % selon les saisons depuis 2010-11).
-- À compléter avant le 08/12 : esquisses, nom du 3e membre, moyen de communication, séances de travail.
+- À compléter avant le 08/12 : esquisses papier en équipe, nom du 3e membre, moyen de communication, séances de travail.
