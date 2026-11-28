@@ -1,0 +1,85 @@
+"""Connexion, analyses et cycle de vie des articles."""
+from app.core.securite import hacher_mot_de_passe
+from app.db.modeles import Utilisateur
+
+
+def creer_comptes(session):
+    session.add_all([
+        Utilisateur(email="admin@exemple.fr", nom="Admin", role="admin", mot_de_passe_hache=hacher_mot_de_passe("motdepasse-admin")),
+        Utilisateur(email="ana@exemple.fr", nom="Ana", role="analyste", mot_de_passe_hache=hacher_mot_de_passe("motdepasse-ana")),
+    ])
+    session.commit()
+
+
+def entete(client, email, mot_de_passe):
+    r = client.post("/api/auth/connexion", json={"email": email, "motDePasse": mot_de_passe})
+    assert r.status_code == 200, r.text
+    return {"Authorization": f"Bearer {r.json()['jeton']}"}
+
+
+def test_connexion(client, session):
+    creer_comptes(session)
+    assert client.post("/api/auth/connexion", json={"email": "ana@exemple.fr", "motDePasse": "faux"}).status_code == 401
+    ana = entete(client, "ANA@exemple.fr", "motdepasse-ana")          # email insensible à la casse
+    assert client.get("/api/auth/moi", headers=ana).json()["role"] == "analyste"
+    assert client.get("/api/auth/moi").status_code == 401
+    assert client.get("/api/auth/moi", headers={"Authorization": "Bearer faux"}).status_code == 401
+    assert client.get("/api/auth/utilisateurs", headers=ana).status_code == 403
+
+
+def test_admin_cree_un_compte(client, session):
+    creer_comptes(session)
+    admin = entete(client, "admin@exemple.fr", "motdepasse-admin")
+    nouveau = {"email": "youcef@exemple.fr", "nom": "Youcef", "motDePasse": "12345678"}
+    assert client.post("/api/auth/utilisateurs", json=nouveau, headers=admin).status_code == 201
+    assert client.post("/api/auth/utilisateurs", json=nouveau, headers=admin).status_code == 409
+    entete(client, "youcef@exemple.fr", "12345678")
+
+
+def test_analyses(client, session):
+    creer_comptes(session)
+    ana, admin = entete(client, "ana@exemple.fr", "motdepasse-ana"), entete(client, "admin@exemple.fr", "motdepasse-admin")
+    corps = {"titre": "Vaccination 2024-25", "typeGraphique": "nuage_croisement", "config": {"saison": "2024-25"}}
+    r = client.post("/api/analyses", json=corps, headers=ana)
+    assert r.status_code == 201 and r.json()["typeGraphique"] == "nuage_croisement"
+    assert len(client.get("/api/analyses", headers=ana).json()) == 1
+    assert len(client.get("/api/analyses", headers=admin).json()) == 1      # l'admin voit tout
+    assert client.get("/api/analyses").status_code == 401
+
+
+def test_cycle_de_vie_article(client, session):
+    creer_comptes(session)
+    ana, admin = entete(client, "ana@exemple.fr", "motdepasse-ana"), entete(client, "admin@exemple.fr", "motdepasse-admin")
+    analyse = client.post("/api/analyses", json={"titre": "A", "typeGraphique": "virus_vaccin", "config": {}}, headers=ana).json()
+    art = client.post("/api/redaction/articles", headers=ana,
+                      json={"titre": "Les hivers H3N2", "texte": "## Données", "analyseId": analyse["id"]}).json()
+    url = f"/api/redaction/articles/{art['id']}"
+    assert art["statut"] == "brouillon" and art["auteurNom"] == "Ana"
+    assert client.get("/api/articles").json() == []                                  # rien de public
+
+    assert client.post(f"{url}/publier", headers=admin).status_code == 409           # pas encore soumis
+    assert client.post(f"{url}/soumettre", headers=ana).json()["statut"] == "soumis"
+    assert client.patch(url, json={"titre": "X"}, headers=ana).status_code == 409    # figé une fois soumis
+    assert client.post(f"{url}/publier", headers=ana).status_code == 403             # seul un admin publie
+
+    refus = client.post(f"{url}/refuser", json={"commentaire": "Citer les sources"}, headers=admin).json()
+    assert refus["statut"] == "refuse" and refus["commentaireAdmin"] == "Citer les sources"
+    assert client.patch(url, json={"texte": "## Données\nSources…"}, headers=ana).json()["statut"] == "brouillon"
+    client.post(f"{url}/soumettre", headers=ana)
+    publie = client.post(f"{url}/publier", headers=admin).json()
+    assert publie["statut"] == "publie" and publie["publieLe"] is not None
+
+    publics = client.get("/api/articles").json()
+    assert len(publics) == 1 and publics[0]["analyse"]["typeGraphique"] == "virus_vaccin"
+    assert client.get(f"/api/articles/{art['id']}").status_code == 200
+    assert client.delete(url, headers=ana).status_code == 409                        # publié : admin seulement
+    assert client.delete(url, headers=admin).status_code == 204
+    assert client.get(f"/api/articles/{art['id']}").status_code == 404
+
+
+def test_article_dun_autre(client, session):
+    creer_comptes(session)
+    admin, ana = entete(client, "admin@exemple.fr", "motdepasse-admin"), entete(client, "ana@exemple.fr", "motdepasse-ana")
+    art = client.post("/api/redaction/articles", json={"titre": "Admin"}, headers=admin).json()
+    assert client.get(f"/api/redaction/articles/{art['id']}", headers=ana).status_code == 403
+    assert client.get("/api/redaction/articles", headers=ana).json() == []

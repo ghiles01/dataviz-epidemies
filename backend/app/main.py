@@ -1,3 +1,4 @@
+"""Point d'entrée de l'API : uvicorn app.main:app --reload"""
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -15,3 +16,4 @@ app.add_middleware(
 
 for module in (sante, donnees, croisements, auth, analyses, articles):
     app.include_router(module.routeur)
+app.include_router(articles.routeur_redaction)
