@@ -1,6 +1,8 @@
 # Fiche — esquisses papier (méthode des 5 feuilles)
 
-Méthode vue au Cours 3 (annexe « 5 design sheets », http://fds.design/). Prévoir **une séance d'environ 1 h 30**
+Méthode « Five Design-Sheets » de Jonathan C. Roberts, vue au Cours 3. Le lien du cours (fds.design) ne
+mène plus au bon site : les ressources officielles sont sur https://fds-design.github.io/resources.html
+(modèles de feuilles à imprimer). Prévoir **une séance d'environ 1 h 30**
 à 3, 5 feuilles A4 ou A3, des crayons de 2 ou 3 couleurs. On dessine vite et à la main : ce qui compte, ce
 sont les idées et les interactions, pas la propreté.
 
@@ -18,11 +20,12 @@ En haut de la feuille, recopier la question : *Qu'est-ce qui rend un hiver d'ép
    T2 vaccination par région, T3 virus et vaccin).
 3. **Regrouper** : entourer de la même couleur les idées qui répondent à la même tâche.
 4. **Combiner** : relier par une flèche les idées qui peuvent vivre sur le même écran.
-5. **Conclure** : en bas, 3 lignes — ce qu'on garde, ce qu'on abandonne, et pourquoi.
+5. **Questionner** : en bas, 3 lignes — ces idées répondent-elles vraiment aux tâches ? Ce qu'on garde,
+   ce qu'on abandonne, et pourquoi.
 
 ## Feuilles 2, 3 et 4 — Trois propositions différentes (≈ 15 min chacune)
 
-Chaque feuille propose **une organisation différente de toute l'application**. Exemples :
+Chaque feuille propose **une organisation différente de toute l'application** (le chiffre 3 est indicatif). Exemples :
 - **Feuille 2** : un écran par tâche (comme les maquettes numériques).
 - **Feuille 3** : un seul long récit qui défile (*scrollytelling*), les graphiques apparaissant au fil du texte.
 - **Feuille 4** : un écran unique de type tableau de bord, toutes les vues liées entre elles.
@@ -34,10 +37,16 @@ Sur chaque feuille, dessiner les 5 cases du modèle :
 4. **Discussion** : avantages, inconvénients.
 5. **Méta** : titre de la proposition, auteur, date, tâche principale servie.
 
+## Entre les feuilles 4 et 5 — Discussion (≈ 10 min)
+
+Montrer les feuilles 2, 3 et 4 à quelqu'un d'extérieur (enseignant, autre groupe, un proche) et noter ses
+réactions : c'est l'étape « discuter avec le client » de la méthode.
+
 ## Feuille 5 — La proposition retenue (≈ 15 min)
 
-Le mélange final, dessiné plus soigneusement, avec les mêmes cases : mise en page, zoom, interactions,
-**détails** (légendes, échelles, couleurs choisies, textes d'aide) et méta.
+Le mélange final, dessiné plus soigneusement. Mêmes cases que les feuilles 2-4, sauf que la discussion est
+remplacée par les **détails** (légendes, échelles, couleurs choisies, textes d'aide, données nécessaires) :
+mise en page, zoom, méta, interactions, détails.
 
 ## Après la séance
 
