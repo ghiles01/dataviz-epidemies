@@ -37,10 +37,11 @@ Le schéma est défini dans `backend/app/db/modeles.py` et créé par les migrat
 |---|---|---|
 | `incidence_hebdo` | pipeline | maladie, zone, semaine (AAAASS), saison, incidence et taux pour 100 000 hab. avec leurs bornes |
 | `indicateur_saison` | pipeline | par maladie, zone et saison : intensité, taux au pic, semaine du pic |
-| `couverture_vaccinale` | pipeline (saisie manuelle) | saison, zone, groupe d'âge, taux (%) |
+| `couverture_vaccinale` | pipeline (Odissé + saisie manuelle) | saison, zone (France ou région), groupe d'âge, taux (%) |
 | `virus_saison` | pipeline (FluNet) | saison, sous-type, nombre de détections, part |
 | `souche_vaccinale` | pipeline (saisie manuelle) | saison, sous-type, souche recommandée |
 | `efficacite_vaccinale` | pipeline (saisie manuelle) | saison, virus ciblé, efficacité (%) et intervalle |
+| `croisement_saison` | pipeline | une ligne par saison complète (grippe, France) avec tous les facteurs, base des croisements |
 | `utilisateur` | backend | email, nom, mot de passe haché, rôle (`analyste`, `admin`) |
 | `analyse` | backend | graphique sauvegardé : `type_graphique` + `config` (JSON) |
 | `article` | backend | titre, chapeau, texte Markdown, analyse liée, statut |
