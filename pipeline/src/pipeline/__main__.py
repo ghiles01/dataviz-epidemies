@@ -8,9 +8,14 @@
 """
 import argparse
 
+from pipeline.config import DOSSIER_BRUT
+from pipeline.sources import sentinelles
+
 
 def telecharger() -> None:
-    raise NotImplementedError("Étape « telecharger » à implémenter")
+    print("Réseau Sentinelles :")
+    sentinelles.telecharger(DOSSIER_BRUT)
+    # FluNet et vaccination : étape 3
 
 
 def charger() -> None:
