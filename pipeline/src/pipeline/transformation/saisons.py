@@ -31,6 +31,22 @@ def rang_dans_saison(semaine: int) -> int:
     return (semaine_vers_date(semaine) - lundi_debut).days // 7
 
 
-def indicateurs_saison(incidence: pd.DataFrame) -> pd.DataFrame:
-    """À implémenter (étape 2) : pic, semaine du pic et cumul par maladie, zone et saison."""
-    raise NotImplementedError
+SAISON_EN_COURS = "2026-27"
+
+
+def indicateurs_saison(incidence: pd.DataFrame, saison_en_cours: str = SAISON_EN_COURS) -> pd.DataFrame:
+    """Résumé de chaque saison, pour chaque maladie et chaque zone -> table indicateur_saison.
+
+    - taux_100k_pic, semaine_pic, rang_pic : semaine la plus forte de la saison ;
+    - cumul_100k : somme des taux hebdomadaires (intensité globale de l'hiver) ;
+    - nb_semaines : semaines avec une valeur connue ;
+    - complete : saison entière (au moins 52 semaines connues) et terminée.
+    """
+    valides = incidence.dropna(subset=["taux_100k"])
+    cles = ["maladie", "zone_code", "saison"]
+    pics = valides.loc[valides.groupby(cles)["taux_100k"].idxmax(), cles + ["taux_100k", "semaine", "rang"]]
+    pics = pics.rename(columns={"taux_100k": "taux_100k_pic", "semaine": "semaine_pic", "rang": "rang_pic"})
+    resume = valides.groupby(cles).agg(cumul_100k=("taux_100k", "sum"), nb_semaines=("taux_100k", "size")).reset_index()
+    resume = pics.merge(resume, on=cles)
+    resume["complete"] = (resume["nb_semaines"] >= 52) & (resume["saison"] != saison_en_cours)
+    return resume.sort_values(cles).reset_index(drop=True)
