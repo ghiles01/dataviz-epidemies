@@ -1,6 +1,6 @@
 # Document de cadrage — 40 ans d'épidémies en France
 
-**Groupe 8** · Ghiles HACID, Youcef HOUACHE, *membre 3 à compléter*
+**Groupe 8** · Ghiles HACID, Youcef HOUACHE
 UE Visualisation interactive de données · Université Lyon 1 · M2 · 2026–2027
 Dépôt : https://github.com/ghiles01/dataviz-epidemies · Site : https://ghiles01.github.io/dataviz-epidemies/
 
@@ -112,10 +112,9 @@ Règles communes : une seule échelle par axe (jamais deux axes Y), info-bulle a
 
 | Membre | Rôle principal | Lot |
 |---|---|---|
-| Ghiles HACID | Nettoyage des données, pipeline, backend | 1 et 2 |
-| Youcef HOUACHE | Développement D3 des vues publiques | 3 |
-| *Membre 3* | Design, tableau de bord et articles | 4 |
-| Tous | Documentation, cahier d'avancement, rédaction des articles | — |
+| Ghiles HACID | Nettoyage des données, pipeline, croisements, backend (API, comptes, articles) | 1 et 2 |
+| Youcef HOUACHE | Développement D3 des vues publiques, interface du tableau de bord et des articles | 3 et 4 |
+| Tous les deux | Design (esquisses), documentation, cahier d'avancement, rédaction des articles | — |
 
 **Jalons**
 

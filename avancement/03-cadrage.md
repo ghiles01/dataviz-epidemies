@@ -21,4 +21,4 @@
 **Problèmes / questions ouvertes**
 - Le premier lien FluNet était périmé : nouvelle API OMS (paramètre `$orderby` obligatoire).
 - Peu de virus sous-typés dans FluNet (14 à 44 % selon les saisons depuis 2010-11).
-- À compléter avant le 08/12 : esquisses papier en équipe, nom du 3e membre, moyen de communication, séances de travail.
+- À compléter avant le 08/12 : esquisses papier en binôme, moyen de communication, séances de travail.

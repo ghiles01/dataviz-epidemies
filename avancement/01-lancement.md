@@ -1,7 +1,7 @@
 # Étape 1 — Lancement du projet (13/11/2026)
 
 **Fait**
-- Constitution du groupe 8 (3 membres).
+- Constitution du groupe 8 (2 membres : Ghiles HACID, Youcef HOUACHE).
 - Choix du sujet : « 40 ans d'épidémies en France » (grippe, gastro, varicelle — réseau Sentinelles).
 - 13/11 : présentation du sujet à l'enseignant.
 - Téléchargement des 6 fichiers Sentinelles (France et régions).

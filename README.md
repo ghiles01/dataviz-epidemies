@@ -49,9 +49,8 @@ Qui fait quoi et règles de travail : [CONTRIBUTING.md](CONTRIBUTING.md).
 
 | Membre | Lot |
 |---|---|
-| Ghiles HACID | à compléter |
-| Youcef HOUACHE | à compléter |
-| Membre 3 | à compléter |
+| Ghiles HACID | 1 Données et croisements · 2 Backend |
+| Youcef HOUACHE | 3 Visualisations publiques · 4 Tableau de bord et articles |
 
 ## Documents du rendu
 

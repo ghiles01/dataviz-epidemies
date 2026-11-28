@@ -7,10 +7,10 @@ Pour toucher au dossier d'un autre lot, on prévient son responsable dans la pul
 
 | Lot | Sujet | Dossiers | Responsable |
 |---|---|---|---|
-| 1 | Données et croisements | `pipeline/`, `backend/app/services/`, route `croisements` | à compléter |
-| 2 | Backend : base, comptes, analyses, articles | `backend/` (sauf `services/`) | à compléter |
-| 3 | Visualisations publiques | `frontend/src/charts/` (calendrier, comparateur, carte), pages Accueil et Explorer | à compléter |
-| 4 | Tableau de bord et articles | `frontend/src/api/`, `frontend/src/auth/`, nuage de croisement, registre, pages Articles, Connexion, Tableau de bord, Rédaction | à compléter |
+| 1 | Données et croisements | `pipeline/`, `backend/app/services/`, route `croisements` | Ghiles HACID |
+| 2 | Backend : base, comptes, analyses, articles | `backend/` (sauf `services/`) | Ghiles HACID |
+| 3 | Visualisations publiques | `frontend/src/charts/` (calendrier, comparateur, carte), pages Accueil et Explorer | Youcef HOUACHE |
+| 4 | Tableau de bord et articles | `frontend/src/api/`, `frontend/src/auth/`, nuage de croisement, registre, pages Articles, Connexion, Tableau de bord, Rédaction | Youcef HOUACHE |
 
 Les fichiers à remplir contiennent un commentaire « À implémenter (lot N) ».
 

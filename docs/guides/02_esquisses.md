@@ -3,7 +3,7 @@
 Méthode « Five Design-Sheets » de Jonathan C. Roberts, vue au Cours 3. Le lien du cours (fds.design) ne
 mène plus au bon site : les ressources officielles sont sur https://fds-design.github.io/resources.html
 (modèles de feuilles à imprimer). Prévoir **une séance d'environ 1 h 30**
-à 3, 5 feuilles A4 ou A3, des crayons de 2 ou 3 couleurs. On dessine vite et à la main : ce qui compte, ce
+à 2, 5 feuilles A4 ou A3, des crayons de 2 ou 3 couleurs. On dessine vite et à la main : ce qui compte, ce
 sont les idées et les interactions, pas la propreté.
 
 Les maquettes numériques (`docs/images/maquette-*.png`) montrent une version possible. Le but ici est d'en
@@ -14,7 +14,7 @@ Les maquettes numériques (`docs/images/maquette-*.png`) montrent une version po
 En haut de la feuille, recopier la question : *Qu'est-ce qui rend un hiver d'épidémie plus ou moins fort ?*
 
 1. **Générer** : chacun dessine en petit (format timbre) toutes les idées de graphiques qui lui viennent,
-   sans juger. Viser au moins 15 vignettes à trois. Pistes : calendrier, courbes superposées, carte,
+   sans juger. Viser au moins 15 vignettes à deux. Pistes : calendrier, courbes superposées, carte,
    nuage de points, barres empilées, spirale des saisons, petits multiples par région, frise des souches…
 2. **Filtrer** : barrer les idées qui ne servent à aucune des 3 tâches (T1 classer les hivers,
    T2 vaccination par région, T3 virus et vaccin).
