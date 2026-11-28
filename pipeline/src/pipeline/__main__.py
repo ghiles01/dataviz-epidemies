@@ -4,13 +4,18 @@
     python -m pipeline charger       nettoie, calcule les indicateurs et les croisements, exporte le JSON
     python -m pipeline tout          les deux à la suite
 
-Le remplissage de la base PostgreSQL (chargement.base.remplacer) sera branché ici quand
-les tables existeront côté backend (migrations Alembic, lot 2).
+« charger » remplit aussi la base PostgreSQL si elle est joignable (DATABASE_URL) et que ses tables
+existent (cd backend && alembic upgrade head). Sinon, seul le JSON est écrit.
 """
 import argparse
 import json
 
-from pipeline.config import DOSSIER_BRUT, DOSSIER_EXPORT, DOSSIER_MANUEL
+import pandas as pd
+from sqlalchemy import create_engine
+from sqlalchemy.exc import OperationalError
+
+from pipeline.chargement.base import charger_tout
+from pipeline.config import DATABASE_URL, DOSSIER_BRUT, DOSSIER_EXPORT, DOSSIER_MANUEL
 from pipeline.export import exporter
 from pipeline.sources import flunet, manuelles, sentinelles, vaccination
 from pipeline.transformation.croisements import lignes_saison, vaccination_regions
@@ -51,6 +56,24 @@ def charger() -> None:
 
     print(f"Export JSON vers {DOSSIER_EXPORT} :")
     exporter(DOSSIER_EXPORT, incidence, indicateurs, virus, souches, vacc, saisons, noms_regions())
+
+    moteur = create_engine(DATABASE_URL)
+    try:
+        with moteur.connect():
+            pass
+    except OperationalError:
+        print("Base PostgreSQL non joignable : seul le JSON a été écrit (lancer « docker compose up -d db »).")
+        return
+    print("Remplissage de la base :")
+    charger_tout(moteur, {
+        "incidence_hebdo": incidence,
+        "indicateur_saison": indicateurs,
+        "couverture_vaccinale": pd.concat([couverture, vaccination.en_couverture(vacc)], ignore_index=True),
+        "virus_saison": virus,
+        "souche_vaccinale": souches,
+        "efficacite_vaccinale": efficacite,
+        "croisement_saison": saisons.astype({"souche_h3n2_changee": "boolean"}),
+    })
 
 
 def main() -> None:
