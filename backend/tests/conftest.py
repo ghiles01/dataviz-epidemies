@@ -11,12 +11,16 @@ from app.main import app
 
 
 @pytest.fixture
-def client():
+def session():
     moteur = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
     Base.metadata.create_all(moteur)
-    fabrique = sessionmaker(bind=moteur)
-    with fabrique() as session:
-        app.dependency_overrides[obtenir_session] = lambda: session
-        with TestClient(app) as c:
-            yield c
+    with sessionmaker(bind=moteur)() as s:
+        yield s
+
+
+@pytest.fixture
+def client(session):
+    app.dependency_overrides[obtenir_session] = lambda: session
+    with TestClient(app) as c:
+        yield c
     app.dependency_overrides.clear()
