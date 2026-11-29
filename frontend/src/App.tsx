@@ -11,7 +11,10 @@ export default function App() {
   return (
     <>
       <header className="entete">
-        <NavLink to="/" className="marque">40 ans d'épidémies en France</NavLink>
+        <NavLink to="/" className="marque">
+          <img src={`${import.meta.env.BASE_URL}logo-icone.svg`} alt="" width={36} height={36} />
+          40 ans d'épidémies en France
+        </NavLink>
         <nav>
           <NavLink to="/explorer">Explorer</NavLink>
           <NavLink to="/articles">Articles</NavLink>
