@@ -81,3 +81,20 @@ utilisée comme **proxy** (même composition de vaccin, population américaine).
 - Corrélation n'est pas causalité, et peu de saisons ont toutes les données à la fois.
 - La couverture vaccinale concerne surtout les 65 ans et plus et les personnes à risque,
   alors que l'incidence Sentinelles porte sur tous les âges.
+
+## Fichiers JSON du site
+
+Écrits par le pipeline dans `frontend/public/donnees/` ; l'API renvoie les mêmes contenus. Clés en camelCase.
+Saison = semaine ISO 35 → semaine 34 (`"2025-26"`) ; `semaine` = `AAAASS` ; `rang` = position dans la saison
+(0 = semaine 35) ; `zone` = `"FR"` ou code INSEE de région ; `null` = valeur manquante.
+
+| Fichier | Route de l'API | Contenu |
+|---|---|---|
+| `zones.json` | `/api/donnees/zones` | `[{code, nom, niveau}]` |
+| `incidence-{grippe,gastro,varicelle}.json` | `/api/donnees/incidence?maladie=` | `{maladie, zones: {zone: [{semaine, saison, rang, taux100k, taux100kBas, taux100kHaut}]}}` |
+| `indicateurs-saison.json` | `/api/donnees/indicateurs-saison` | `[{maladie, zone, saison, taux100kPic, semainePic, rangPic, cumul100k, nbSemaines, complete}]` |
+| `vaccination-regions.json` | `/api/donnees/vaccination-regions` | `[{zone, saison, couv65plus, couvMoins65Risque, grippeTaux100kPic}]` |
+| `virus-saison.json` | `/api/donnees/virus-saison` | `[{saison, h1n1, h3n2, aNonSousType, b, total, partH1n1, partH3n2, partB, dominant}]` |
+| `souches-vaccinales.json` | `/api/donnees/souches-vaccinales` | `[{saison, sousType, souche}]` |
+| `croisements-saisons.json` | `/api/croisements/saisons` | une ligne par saison complète (grippe, France) : pic, cumul, couvertures, parts des sous-types, `dominant`, `soucheH3n2Changee`, efficacité et intervalle, `apresRupture2020` |
+| `regions.geojson` | — | contours des régions (`properties.code`, `properties.nom`) |
