@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/images/logo-social.png" alt="40 ans d'épidémies en France" width="640"></p>
+
 # 40 ans d'épidémies en France
 
 Projet de l'UE **Visualisation interactive de données** — M2 Data Science, Université Claude Bernard Lyon 1 (2026-2027).

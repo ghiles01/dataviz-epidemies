@@ -1,4 +1,4 @@
-/* Jetons de couleur partagés par le site et les graphiques D3. */
+/* Jetons de couleur partagés par le site, le logo et les graphiques D3 (docs/charte-graphique.md). */
 :root {
   color-scheme: light;
   --surface-1: #fcfcfb;
@@ -6,8 +6,11 @@
   --texte-principal: #0b0b0b;
   --texte-secondaire: #52514e;
   --bordure: #e2e1dc;
-  --accent: #2a78d6;
-  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --accent: #2a78d6;      /* bleu : H1N1, saison A, liens */
+  --orange: #eb6834;      /* orange : H3N2, saison B, pic */
+  --vert: #1baf7a;        /* vert d'eau : B */
+  --bleu-clair: #9ec5f4;  /* liens du réseau dans le logo */
+  font-family: Inter, Helvetica, Arial, sans-serif;
   color: var(--texte-principal);
   background: var(--surface-1);
 }
@@ -18,7 +21,9 @@ main { max-width: 1100px; margin: 0 auto; padding: 24px; }
 .entete { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 24px; border-bottom: 1px solid var(--bordure); }
 .entete nav { display: flex; gap: 16px; }
 .entete a { color: var(--texte-secondaire); text-decoration: none; }
-.entete a.active, .entete .marque { color: var(--texte-principal); font-weight: 600; }
+.entete a.active { color: var(--texte-principal); font-weight: 600; }
+.entete .marque { display: flex; align-items: center; gap: 10px; color: var(--texte-principal); font-weight: 700; }
+.entete .marque img { width: 36px; height: 36px; }
 .pied { max-width: 1100px; margin: 48px auto 24px; padding: 0 24px; color: var(--texte-secondaire); font-size: 13px; }
 
 .a-faire { color: var(--texte-secondaire); font-style: italic; }
