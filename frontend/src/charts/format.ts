@@ -6,7 +6,7 @@ import * as d3 from 'd3'
 
 const localeNombres = d3.formatLocale({
   decimal: ',',
-  thousands: ' ', // espace fine insécable
+  thousands: '\u00a0', // espace insécable (l'espace fine disparaît en gras avec certaines polices)
   grouping: [3],
   currency: ['', ' €'],
   percent: ' %',

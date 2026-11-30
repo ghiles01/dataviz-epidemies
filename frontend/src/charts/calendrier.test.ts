@@ -51,7 +51,7 @@ describe('preparerCalendrier', () => {
 
 describe('légende et axe', () => {
   it('donne un libellé par couleur, à la française', () => {
-    expect(libellesLegende(SEUILS_CALENDRIER.grippe)).toEqual(['< 50', '50', '100', '200', '400', '800', '≥ 1 600'])
+    expect(libellesLegende(SEUILS_CALENDRIER.grippe)).toEqual(['< 50', '50', '100', '200', '400', '800', '≥ 1\u00a0600'])
   })
   it('place les douze mois de septembre à août', () => {
     const mois = debutsDeMois()
