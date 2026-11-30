@@ -54,3 +54,18 @@ main { max-width: 1100px; margin: 0 auto; padding: 24px; }
 .info-bulle { position: absolute; z-index: 10; pointer-events: none; background: #fff; border: 1px solid var(--bordure); border-radius: 8px; box-shadow: 0 4px 16px rgb(0 0 0 / 12%); padding: 8px 12px; font-size: 13px; line-height: 1.5; white-space: nowrap; color: var(--texte-principal); }
 .info-bulle .titre { font-weight: 600; }
 .info-bulle .secondaire { color: var(--texte-secondaire); }
+
+/* Comparateur de saisons */
+.section-vue { margin-top: 56px; scroll-margin-top: 16px; }
+.vue-avec-fiche { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 16px; align-items: start; }
+@media (max-width: 800px) { .vue-avec-fiche { grid-template-columns: minmax(0, 1fr); } }
+.fiches { display: grid; gap: 12px; }
+.fiche { border: 1px solid var(--bordure); border-radius: 12px; background: #fff; padding: 14px 16px; }
+.fiche p { margin: 4px 0 0; }
+.fiche-saison { display: flex; align-items: center; gap: 8px; color: var(--texte-secondaire); font-size: 14px; }
+.fiche-valeur { font-size: 32px; font-weight: 700; line-height: 1.2; margin-top: 4px; }
+.fiche-detail { color: var(--texte-secondaire); font-size: 13px; }
+.fiche-classement { font-size: 14px; margin-top: 10px !important; }
+.pastille { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.pastille.pointilles { border-radius: 0; height: 0; width: 12px; border-top: 2px dashed #52514e; background: none; }
+.info-bulle .ligne-info { display: flex; align-items: center; gap: 6px; }
