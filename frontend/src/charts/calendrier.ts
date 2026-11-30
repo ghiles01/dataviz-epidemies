@@ -97,6 +97,8 @@ export interface OptionsCalendrier {
   nomZone: string
   /** Appelée au clic sur une ligne (ouvre la saison dans le comparateur). */
   auClicSaison?: (saison: string) => void
+  /** Saisons signalées par un trait de couleur à gauche de leur ligne (saisons du comparateur). */
+  saisonsMarquees?: { saison: string; couleur: string }[]
 }
 
 const MARGE = { haut: 6, droite: 8, bas: 74, gauche: 64 }
@@ -109,7 +111,7 @@ export function dessinerCalendrier(
   points: PointIncidence[],
   options: OptionsCalendrier,
 ): () => void {
-  const { maladie, nomZone, auClicSaison } = options
+  const { maladie, nomZone, auClicSaison, saisonsMarquees = [] } = options
   const { saisons, parSaison, picParSaison, picGlobal } = preparerCalendrier(points)
   const seuils = SEUILS_CALENDRIER[maladie]
   const couleur = d3.scaleThreshold<number, string>().domain(seuils).range(COULEURS_SEQUENTIELLES)
@@ -151,11 +153,24 @@ export function dessinerCalendrier(
     .selectAll('text')
     .data(libelles)
     .join('text')
-    .attr('x', -10)
+    .attr('x', -12)
     .attr('y', (s) => (y(s) ?? 0) + hauteurCase / 2)
     .attr('dy', '0.35em')
     .attr('text-anchor', 'end')
     .text((s) => s)
+
+  // --- Saisons marquées (trait de couleur entre les libellés et les cases) ---
+  zone
+    .append('g')
+    .selectAll('rect')
+    .data(saisonsMarquees.filter((m) => y(m.saison) !== undefined))
+    .join('rect')
+    .attr('x', -6)
+    .attr('y', (m) => y(m.saison) ?? 0)
+    .attr('width', 4)
+    .attr('height', hauteurCase)
+    .attr('rx', 2)
+    .attr('fill', (m) => m.couleur)
 
   // --- Cases ---
   const lignes = zone
