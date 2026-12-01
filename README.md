@@ -16,7 +16,8 @@ Une application qui croise l'évolution hebdomadaire de la grippe, de la gastro-
 ![Capture d'écran du site](docs/images/capture.png)
 <!-- À ajouter avant le rendu final : docs/images/capture.png -->
 
-**Site en ligne** : https://ghiles01.github.io/dataviz-epidemies/
+**Site en ligne** : https://ghiles01.github.io/dataviz-epidemies/ · **API** : https://dataviz-epidemies-api.onrender.com/docs
+(hébergement : [docs/architecture.md](docs/architecture.md#hébergement))
 
 ## Les vues publiques
 
