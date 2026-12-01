@@ -1,4 +1,5 @@
-import { NavLink, Route, Routes } from 'react-router-dom'
+import { useEffect } from 'react'
+import { NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import Accueil from './pages/Accueil'
 import ArticleDetail from './pages/ArticleDetail'
 import Articles from './pages/Articles'
@@ -8,6 +9,12 @@ import Redaction from './pages/Redaction'
 import TableauDeBord from './pages/TableauDeBord'
 
 export default function App() {
+  // Chaque nouvelle page s'ouvre en haut (sinon le navigateur garde la position de la page précédente).
+  const { pathname } = useLocation()
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
+
   return (
     <>
       <header className="entete">
@@ -16,6 +23,9 @@ export default function App() {
           40 ans d'épidémies en France
         </NavLink>
         <nav>
+          <NavLink to="/" end>
+            Accueil
+          </NavLink>
           <NavLink to="/explorer">Explorer</NavLink>
           <NavLink to="/articles">Articles</NavLink>
           <NavLink to="/tableau-de-bord">Tableau de bord</NavLink>
