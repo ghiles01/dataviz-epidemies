@@ -80,8 +80,12 @@ Le tableau de bord, lui, a toujours besoin de l'API.
   `CORS_ORIGINES=https://ghiles01.github.io`.
 - **Site** : la variable de dépôt `VITE_API_URL` (Settings > Secrets and variables > Actions > Variables) donne
   l'adresse de l'API au build. L'adresse est un paramètre : changer d'hébergeur ne touche pas au code.
-- **Remplir ou mettre à jour Neon** (depuis un réseau qui laisse passer le port 5432 ; le wifi du campus le
-  bloque) : `set DATABASE_URL=postgresql+psycopg://…` puis `python -m pipeline charger`. Compte admin :
+- **Mise à jour automatique des données** (`.github/workflows/donnees.yml`) : chaque lundi matin, et à la
+  demande (Actions > Mise à jour des données > Run workflow), GitHub télécharge les sources, remplit Neon et,
+  si les données ont changé, enregistre les JSON sur `main` puis republie le site. Il utilise le secret de
+  dépôt `DATABASE_URL` (même adresse que sur Render). La saison en cours est calculée à partir de la date.
+- **À la main** (depuis un réseau qui laisse passer le port 5432 ; le wifi du campus le bloque) :
+  `set DATABASE_URL=postgresql+psycopg://…` puis `python -m pipeline charger`. Compte admin :
   `python -m app.creer_admin` avec la même variable.
 - L'offre gratuite de Render met l'API en veille après 15 min sans visite (≈ 1 min pour repartir) ; les vues
   publiques lisent alors la copie JSON.

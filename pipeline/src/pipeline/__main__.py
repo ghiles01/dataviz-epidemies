@@ -5,7 +5,8 @@
     python -m pipeline tout          les deux à la suite
 
 « charger » remplit aussi la base PostgreSQL si elle est joignable (DATABASE_URL) et que ses tables
-existent (cd backend && alembic upgrade head). Sinon, seul le JSON est écrit.
+existent (cd backend && alembic upgrade head). Sinon, seul le JSON est écrit, sauf avec EXIGER_BASE=1
+(tâche automatique .github/workflows/donnees.yml) : le pipeline s'arrête alors en erreur.
 """
 import argparse
 import json
@@ -15,7 +16,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.exc import OperationalError
 
 from pipeline.chargement.base import charger_tout
-from pipeline.config import DATABASE_URL, DOSSIER_BRUT, DOSSIER_EXPORT, DOSSIER_MANUEL
+from pipeline.config import DATABASE_URL, DOSSIER_BRUT, DOSSIER_EXPORT, DOSSIER_MANUEL, EXIGER_BASE
 from pipeline.export import exporter
 from pipeline.sources import flunet, manuelles, sentinelles, vaccination
 from pipeline.transformation.croisements import lignes_saison, vaccination_regions
@@ -61,7 +62,9 @@ def charger() -> None:
     try:
         with moteur.connect():
             pass
-    except OperationalError:
+    except OperationalError as erreur:
+        if EXIGER_BASE:
+            raise SystemExit(f"Base PostgreSQL non joignable (EXIGER_BASE=1) : {erreur.orig}") from erreur
         print("Base PostgreSQL non joignable : seul le JSON a été écrit (lancer « docker compose up -d db »).")
         return
     print("Remplissage de la base :")
