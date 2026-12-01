@@ -10,6 +10,8 @@
  * - null : valeur manquante (à afficher en gris, jamais comme 0).
  */
 
+import type { FeatureCollection, Geometry } from 'geojson'
+
 export type Maladie = 'grippe' | 'gastro' | 'varicelle'
 
 /** zones.json */
@@ -103,3 +105,10 @@ export interface LigneSaison {
   efficaciteHaut: number | null
   apresRupture2020: boolean
 }
+
+/** regions.geojson : contours des 13 régions, propriétés code INSEE et nom. */
+export interface ProprietesRegion {
+  code: string
+  nom: string
+}
+export type ContoursRegions = FeatureCollection<Geometry, ProprietesRegion>

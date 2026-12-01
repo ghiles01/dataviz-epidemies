@@ -35,6 +35,17 @@ export function lirePublic<T>(cheminApi: string, fichierSecours: string): Promis
   return promesse
 }
 
+/** Lit un fichier qui n'existe qu'en statique dans public/donnees/ (ex. contours des régions), avec cache. */
+export function lireFichier<T>(fichier: string): Promise<T> {
+  const cle = `|${fichier}`
+  const enCache = cache.get(cle)
+  if (enCache) return enCache as Promise<T>
+  const promesse = lireJson<T>(DOSSIER_SECOURS + fichier)
+  promesse.catch(() => cache.delete(cle))
+  cache.set(cle, promesse)
+  return promesse
+}
+
 /** Vide le cache (utile dans les tests). */
 export function viderCache(): void {
   cache.clear()

@@ -2,8 +2,9 @@
  * Lectures publiques : une fonction par fichier de public/donnees/ (et par route de /api/donnees).
  * Chaque fonction passe par lirePublic : API si elle est configurée, copie JSON sinon, avec cache.
  */
-import { lirePublic } from './client'
+import { lireFichier, lirePublic } from './client'
 import type {
+  ContoursRegions,
   Incidence,
   IndicateurSaison,
   LigneSaison,
@@ -47,4 +48,9 @@ export function lireSouchesVaccinales(): Promise<SoucheVaccinale[]> {
 
 export function lireCroisementsSaisons(): Promise<LigneSaison[]> {
   return lirePublic('/api/croisements/saisons', 'croisements-saisons.json')
+}
+
+/** Contours des 13 régions (fichier statique, pas de route dans l'API). */
+export function lireContoursRegions(): Promise<ContoursRegions> {
+  return lireFichier('regions.geojson')
 }
