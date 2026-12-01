@@ -87,6 +87,8 @@ utilisée comme **proxy** (même composition de vaccin, population américaine).
 Écrits par le pipeline dans `frontend/public/donnees/` ; l'API renvoie les mêmes contenus. Clés en camelCase.
 Saison = semaine ISO 35 → semaine 34 (`"2025-26"`) ; `semaine` = `AAAASS` ; `rang` = position dans la saison
 (0 = semaine 35) ; `zone` = `"FR"` ou code INSEE de région ; `null` = valeur manquante.
+`complete` = saison terminée, publiée en entier (au moins 52 semaines) et avec au plus 2 semaines sans valeur :
+seules ces saisons entrent dans les classements (1988-89, avec une seule valeur vide, en fait partie).
 
 | Fichier | Route de l'API | Contenu |
 |---|---|---|

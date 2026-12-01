@@ -29,6 +29,29 @@ def test_indicateurs_saison():
     assert not ligne["complete"]                # moins de 52 semaines
 
 
+def saison_entiere(vides: int) -> pd.DataFrame:
+    """Saison 1988-89 entière (52 semaines publiées) dont les `vides` dernières n'ont pas de valeur."""
+    semaines = [198835 + i for i in range(18)] + [198901 + i for i in range(34)]
+    return pd.DataFrame({
+        "maladie": "grippe", "zone_code": "FR", "saison": "1988-89", "semaine": semaines,
+        "rang": range(52), "taux_100k": [float("nan") if i >= 52 - vides else 100.0 for i in range(52)],
+    })
+
+
+def test_saison_complete_malgre_une_semaine_vide():
+    ligne = indicateurs_saison(saison_entiere(vides=1)).iloc[0]
+    assert ligne["nb_semaines"] == 51 and ligne["complete"]
+
+
+def test_saison_trop_trouee_incomplete():
+    assert not indicateurs_saison(saison_entiere(vides=3)).iloc[0]["complete"]
+
+
+def test_saison_en_cours_incomplete():
+    inc = saison_entiere(vides=0).assign(saison="2026-27")
+    assert not indicateurs_saison(inc).iloc[0]["complete"]
+
+
 def test_flunet_lire(tmp_path):
     chemin = tmp_path / "flunet.csv"
     chemin.write_text(
