@@ -124,3 +124,42 @@ main { max-width: 1100px; margin: 0 auto; padding: 24px; }
 
 /* Impression / export PDF : garder les couleurs de fond (pavés de légende, bouton actif, pastilles) */
 * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+/* --- Page Connexion (maquette 6) --- */
+.entete .compte { display: flex; align-items: center; gap: 12px; }
+.entete .compte-nom { color: var(--texte-principal); font-weight: 600; }
+.lien-bouton { background: none; border: none; padding: 0; font: inherit; color: var(--texte-secondaire); cursor: pointer; text-decoration: underline; }
+.lien-bouton:hover { color: var(--texte-principal); }
+
+.connexion { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
+.connexion-presentation { display: flex; flex-direction: column; justify-content: space-between; gap: 32px; padding: 40px 48px; color: #fff;
+  background: linear-gradient(155deg, #0d366b 0%, #184f95 40%, #1a7f9a 72%, #1baf7a 100%); }
+.connexion-marque { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 18px; }
+.connexion-contenu { max-width: 460px; }
+.connexion-contenu p { color: rgba(255, 255, 255, 0.88); line-height: 1.5; }
+.connexion-accroche { font-size: 30px; font-weight: 700; line-height: 1.25 !important; color: #fff !important; margin: 0 0 16px; }
+.connexion-atouts { list-style: none; padding: 0; margin: 24px 0 0; display: grid; gap: 12px; }
+.connexion-atouts li { display: flex; align-items: center; gap: 12px; }
+.connexion-atouts .pastille { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.connexion-projet { font-size: 13px; color: rgba(255, 255, 255, 0.75); margin: 0; }
+
+.connexion-formulaire { display: flex; align-items: center; justify-content: center; padding: 40px 16px; background: #fff; }
+.connexion-formulaire form { width: 100%; max-width: 360px; display: flex; flex-direction: column; }
+.connexion-formulaire h1 { margin: 0 0 4px; font-size: 26px; }
+.connexion-formulaire .sous-titre { margin: 0 0 24px; color: var(--texte-secondaire); }
+.connexion-formulaire label { font-weight: 600; font-size: 14px; margin: 12px 0 6px; }
+.connexion-formulaire input { padding: 10px 12px; font: inherit; border: 1px solid #cde2fb; border-radius: 8px; background: #eef4fc; }
+.connexion-formulaire input:focus { outline: 2px solid #2a78d6; outline-offset: 1px; }
+.connexion-formulaire button[type='submit'] { margin-top: 24px; padding: 11px; font: inherit; font-weight: 600; color: #fff; border: none; border-radius: 8px; cursor: pointer;
+  background: linear-gradient(90deg, #184f95, #1a7f9a); }
+.connexion-formulaire button[type='submit']:disabled { opacity: 0.55; cursor: default; }
+.connexion-message { min-height: 2.6em; margin: 12px 0 0; font-size: 14px; color: var(--texte-secondaire); }
+.connexion-message .erreur { color: #c0392b; font-weight: 600; }
+.connexion-note { margin: 8px 0 12px; font-size: 13px; color: var(--texte-secondaire); }
+.connexion-retour { color: #184f95; text-decoration: none; font-size: 14px; }
+.connexion-retour:hover { text-decoration: underline; }
+
+@media (max-width: 800px) {
+  .connexion { grid-template-columns: minmax(0, 1fr); }
+  .connexion-presentation { display: none; }
+}

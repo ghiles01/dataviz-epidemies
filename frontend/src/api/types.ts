@@ -130,3 +130,19 @@ export interface Article {
   modifieLe: string
   publieLe: string | null
 }
+
+export type Role = 'analyste' | 'admin'
+
+/** Compte connecté (GET /api/auth/moi). */
+export interface Utilisateur {
+  id: number
+  email: string
+  nom: string
+  role: Role
+}
+
+/** Réponse de POST /api/auth/connexion. */
+export interface ReponseConnexion {
+  jeton: string
+  utilisateur: Utilisateur
+}
