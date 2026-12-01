@@ -16,7 +16,18 @@ Une application qui croise l'évolution hebdomadaire de la grippe, de la gastro-
 ![Capture d'écran du site](docs/images/capture.png)
 <!-- À ajouter avant le rendu final : docs/images/capture.png -->
 
-**Site en ligne** : https://TON_PSEUDO.github.io/dataviz-epidemies/ <!-- à compléter -->
+**Site en ligne** : https://ghiles01.github.io/dataviz-epidemies/
+
+## Les vues publiques
+
+Page **Explorer** (`#/explorer`) :
+
+| Vue | Question | État |
+|---|---|---|
+| Calendrier des épidémies | Quels hivers ont été les plus forts depuis 1984, et quand ? | fait |
+| Comparer deux hivers | Où se situe l'hiver en cours par rapport aux autres et à la médiane ? | fait |
+| Vaccination par région | Les régions moins vaccinées ont-elles des hivers plus forts ? | fait |
+| Virus et vaccin | Les hivers dominés par H3N2 ou mal couverts par le vaccin sont-ils plus forts ? | à faire |
 
 ## Architecture
 

@@ -6,7 +6,8 @@
                         ┌──────────────────────────────────────────────┐
   GRAND PUBLIC          │ Site public (GitHub Pages)                   │
   (sans compte)         │ - visualisations D3 : calendrier, comparateur│
-                        │   de saisons, carte des régions              │
+                        │   de saisons, carte + nuage de la vaccination│
+                        │   par région, virus et vaccin                │
                         │ - articles publiés (les conclusions)         │
                         └──────────────▲───────────────────────────────┘
                                        │ publication d'un article
