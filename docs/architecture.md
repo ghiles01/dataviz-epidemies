@@ -69,5 +69,19 @@ Le tableau de bord, lui, a toujours besoin de l'API.
 
 ## Hébergement
 
-Décidé en fin de projet. Seule contrainte connue : le site public doit être sur GitHub Pages (rendu final).
-L'adresse de l'API est un paramètre (`VITE_API_URL`) : changer d'hébergeur ne touche pas au code.
+| Partie | Hébergeur | Adresse |
+|---|---|---|
+| Site public | GitHub Pages (`.github/workflows/pages.yml`) | https://ghiles01.github.io/dataviz-epidemies/ |
+| API | Render, offre gratuite, Francfort (`backend/Dockerfile`) | https://dataviz-epidemies-api.onrender.com |
+| Base PostgreSQL 16 | Neon, offre gratuite, Francfort | (privée) |
+
+- **Render** reconstruit l'API à chaque fusion sur `main` ; au démarrage, `alembic upgrade head` met la base
+  à jour. Variables : `DATABASE_URL` (`postgresql+psycopg://…?sslmode=require`), `JWT_SECRET`,
+  `CORS_ORIGINES=https://ghiles01.github.io`.
+- **Site** : la variable de dépôt `VITE_API_URL` (Settings > Secrets and variables > Actions > Variables) donne
+  l'adresse de l'API au build. L'adresse est un paramètre : changer d'hébergeur ne touche pas au code.
+- **Remplir ou mettre à jour Neon** (depuis un réseau qui laisse passer le port 5432 ; le wifi du campus le
+  bloque) : `set DATABASE_URL=postgresql+psycopg://…` puis `python -m pipeline charger`. Compte admin :
+  `python -m app.creer_admin` avec la même variable.
+- L'offre gratuite de Render met l'API en veille après 15 min sans visite (≈ 1 min pour repartir) ; les vues
+  publiques lisent alors la copie JSON.
