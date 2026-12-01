@@ -112,3 +112,21 @@ export interface ProprietesRegion {
   nom: string
 }
 export type ContoursRegions = FeatureCollection<Geometry, ProprietesRegion>
+
+export type StatutArticle = 'brouillon' | 'soumis' | 'publie' | 'refuse'
+
+/** Article tel que renvoyé par l'API (GET /api/articles : articles publiés). */
+export interface Article {
+  id: number
+  titre: string
+  chapeau: string
+  texte: string
+  statut: StatutArticle
+  analyseId: number | null
+  auteurId: number
+  auteurNom: string
+  commentaireAdmin: string | null
+  creeLe: string
+  modifieLe: string
+  publieLe: string | null
+}
