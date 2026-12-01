@@ -1,6 +1,6 @@
 /** Visualisations publiques, liées entre elles : calendrier des épidémies (maquette 1), comparateur
- *  de saisons (maquette 2) et vaccination par région (maquette 3). Un clic sur une ligne du calendrier
- *  ouvre la saison dans le comparateur. À venir (lot 3) : virus et vaccin. */
+ *  de saisons (maquette 2), vaccination par région (maquette 3) et virus et vaccin (maquette 4).
+ *  Un clic sur une ligne du calendrier ouvre la saison dans le comparateur. */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { lireIncidence, lireIndicateursSaison, lireZones, MALADIES } from '../api/donnees'
 import type { Incidence, IndicateurSaison, Maladie, Zone } from '../api/types'
@@ -17,6 +17,7 @@ import {
 import { D3Graphique } from '../charts/D3Graphique'
 import { formatEntier } from '../charts/format'
 import VueVaccination from './explorer/VueVaccination'
+import VueVirusVaccin from './explorer/VueVirusVaccin'
 
 const ZONE_PAR_DEFAUT: Zone = { code: 'FR', nom: 'France métropolitaine', niveau: 'pays' }
 const SOURCE = "Source : réseau Sentinelles (Inserm, Sorbonne Université), taux d'incidence estimés pour 100 000 habitants."
@@ -269,6 +270,8 @@ export default function Explorer() {
       </section>
 
       <VueVaccination />
+
+      <VueVirusVaccin />
     </>
   )
 }
