@@ -69,3 +69,11 @@ main { max-width: 1100px; margin: 0 auto; padding: 24px; }
 .pastille { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
 .pastille.pointilles { border-radius: 0; height: 0; width: 12px; border-top: 2px dashed #52514e; background: none; }
 .info-bulle .ligne-info { display: flex; align-items: center; gap: 6px; }
+
+/* Vaccination par région */
+.deux-vues { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 800px) { .deux-vues { grid-template-columns: minmax(0, 1fr); } }
+.titre-graphique { font-size: 15px; margin: 0 0 12px; }
+.curseur-saison { display: flex; align-items: center; gap: 12px; }
+.curseur-saison input { width: min(320px, 50vw); accent-color: var(--texte-principal); }
+.graphique .texte-fort { fill: var(--texte-principal); font-weight: 600; }
