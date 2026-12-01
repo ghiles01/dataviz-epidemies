@@ -103,8 +103,8 @@ export function dessinerVirusVaccin(conteneur: HTMLElement, saisons: SaisonVirus
     .select(conteneur)
     .append('svg')
     .attr('class', 'virus-vaccin')
-    .attr('width', largeur)
-    .attr('height', hauteur)
+    // Le dessin s'adapte à la largeur du cadre (viewBox + largeur 100 % en CSS) : jamais de débordement.
+    .attr('viewBox', `0 0 ${largeur} ${hauteur}`)
     .attr('role', 'img')
     .attr(
       'aria-label',
@@ -369,8 +369,8 @@ export function dessinerVirusVaccin(conteneur: HTMLElement, saisons: SaisonVirus
     info.style('display', null)
     const [cx, cy] = d3.pointer(evenement, conteneur)
     const noeud = info.node() as HTMLDivElement
-    const gauche = cx + 16 + noeud.offsetWidth > largeur ? cx - 16 - noeud.offsetWidth : cx + 16
-    info.style('left', `${gauche}px`).style('top', `${Math.min(Math.max(0, cy - 40), hauteur - noeud.offsetHeight)}px`)
+    const gauche = cx + 16 + noeud.offsetWidth > conteneur.clientWidth ? cx - 16 - noeud.offsetWidth : cx + 16
+    info.style('left', `${gauche}px`).style('top', `${Math.min(Math.max(0, cy - 40), conteneur.clientHeight - noeud.offsetHeight)}px`)
   }
 
   return () => {
