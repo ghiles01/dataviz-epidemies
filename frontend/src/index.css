@@ -242,3 +242,29 @@ main.large { max-width: 1440px; }
   .tdb { grid-template-columns: minmax(0, 1fr); }
   .tdb-centre { order: -1; }
 }
+
+/* --- Articles publics --- */
+.cartes-articles { list-style: none; padding: 0; margin: 24px 0 0; display: grid; gap: 14px; }
+.carte-article { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px; background: #fff; border: 1px solid var(--bordure); border-radius: 10px; color: inherit; text-decoration: none; }
+.carte-article:hover { border-color: var(--accent); }
+.carte-article:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.carte-article-titre { font-size: 19px; font-weight: 700; }
+.carte-article-chapeau { color: var(--texte-secondaire); }
+.carte-article-meta { color: var(--texte-secondaire); font-size: 13px; }
+
+.article { max-width: 760px; margin: 0 auto; }
+.lien-retour { display: inline-block; margin-bottom: 16px; color: var(--accent); text-decoration: none; font-size: 14px; }
+.lien-retour:hover { text-decoration: underline; }
+.article h1 { font-size: 34px; line-height: 1.2; margin: 0 0 12px; }
+.article-chapeau { font-size: 19px; line-height: 1.5; color: var(--texte-secondaire); margin: 0 0 12px; }
+.article-meta { font-size: 14px; color: var(--texte-secondaire); padding-bottom: 16px; border-bottom: 1px solid var(--bordure); }
+.article-texte { font-size: 17px; line-height: 1.65; }
+.article-texte h2 { font-size: 23px; margin: 32px 0 8px; }
+.article-texte h3 { font-size: 19px; margin: 24px 0 6px; }
+.article-texte blockquote { margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--accent); color: var(--texte-secondaire); }
+.article-texte code { background: var(--surface-2); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; }
+.article-texte a { color: var(--accent); }
+.article-graphique { margin: 24px 0; padding: 16px; background: #fff; border: 1px solid var(--bordure); border-radius: 12px; overflow-x: auto; }
+.article-graphique figcaption { margin-top: 10px; font-size: 13px; color: var(--texte-secondaire); }
+.article-rappel { margin-top: 32px; padding: 12px 16px; background: var(--surface-2); border-radius: 8px; font-size: 14px; color: var(--texte-secondaire); }
+@media (max-width: 640px) { .article h1 { font-size: 27px; } .article-texte { font-size: 16px; } }
