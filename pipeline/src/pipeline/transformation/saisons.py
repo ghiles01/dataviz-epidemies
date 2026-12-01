@@ -32,6 +32,8 @@ def rang_dans_saison(semaine: int) -> int:
 
 
 SAISON_EN_COURS = "2026-27"
+SEMAINES_PAR_SAISON = 52
+SEMAINES_VIDES_TOLEREES = 2
 
 
 def indicateurs_saison(incidence: pd.DataFrame, saison_en_cours: str = SAISON_EN_COURS) -> pd.DataFrame:
@@ -40,13 +42,24 @@ def indicateurs_saison(incidence: pd.DataFrame, saison_en_cours: str = SAISON_EN
     - taux_100k_pic, semaine_pic, rang_pic : semaine la plus forte de la saison ;
     - cumul_100k : somme des taux hebdomadaires (intensité globale de l'hiver) ;
     - nb_semaines : semaines avec une valeur connue ;
-    - complete : saison entière (au moins 52 semaines connues) et terminée.
+    - complete : saison terminée, couverte en entier par le fichier (au moins 52 semaines publiées)
+      et avec au plus 2 semaines sans valeur. Exemple : 1988-89 n'a qu'une valeur vide (semaine 19
+      de 1989, au printemps) et reste comparable aux autres hivers.
     """
-    valides = incidence.dropna(subset=["taux_100k"])
     cles = ["maladie", "zone_code", "saison"]
+    couverture = incidence.groupby(cles).agg(
+        nb_publiees=("semaine", "size"),
+        nb_vides=("taux_100k", lambda s: int(s.isna().sum())),
+    ).reset_index()
+    valides = incidence.dropna(subset=["taux_100k"])
     pics = valides.loc[valides.groupby(cles)["taux_100k"].idxmax(), cles + ["taux_100k", "semaine", "rang"]]
     pics = pics.rename(columns={"taux_100k": "taux_100k_pic", "semaine": "semaine_pic", "rang": "rang_pic"})
     resume = valides.groupby(cles).agg(cumul_100k=("taux_100k", "sum"), nb_semaines=("taux_100k", "size")).reset_index()
-    resume = pics.merge(resume, on=cles)
-    resume["complete"] = (resume["nb_semaines"] >= 52) & (resume["saison"] != saison_en_cours)
+    resume = pics.merge(resume, on=cles).merge(couverture, on=cles)
+    resume["complete"] = (
+        (resume["nb_publiees"] >= SEMAINES_PAR_SAISON)
+        & (resume["nb_vides"] <= SEMAINES_VIDES_TOLEREES)
+        & (resume["saison"] != saison_en_cours)
+    )
+    resume = resume.drop(columns=["nb_publiees", "nb_vides"])
     return resume.sort_values(cles).reset_index(drop=True)
