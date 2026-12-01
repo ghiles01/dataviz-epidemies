@@ -56,10 +56,38 @@ brouillon ──soumettre──> soumis ──publier (admin)──> publie
 
 ## Un graphique dans un article
 
-Une analyse enregistre `{ typeGraphique, config }`, par exemple
-`{ "typeGraphique": "nuage_croisement", "config": { "maladie": "grippe", "x": "couverture_65_plus", "y": "intensite" } }`.
-Le registre (`frontend/src/charts/registre.ts`) sait, pour chaque `typeGraphique`, recharger les données
-et appeler la même fonction D3 : le lecteur de l'article voit exactement le graphique de l'analyste, interactif.
+Une analyse enregistre `{ typeGraphique, config }`. Elle est créée depuis Explorer, une fois connecté, par le
+bouton « Enregistrer comme analyse » placé sous chaque vue (`frontend/src/analyses/EnregistrerAnalyse.tsx`) :
+la config reprend les réglages du moment. Par exemple, pour le comparateur :
+
+```json
+{
+  "titre": "Hiver 2025-26 vs 2024-25",
+  "typeGraphique": "comparateur",
+  "config": { "maladie": "grippe", "zone": "FR", "nomZone": "France métropolitaine", "saisonA": "2025-26", "saisonB": "2024-25" }
+}
+```
+
+| `typeGraphique` | Vue d'Explorer | `config` |
+|---|---|---|
+| `calendrier` | Calendrier des épidémies | `maladie`, `zone`, `nomZone` |
+| `comparateur` | Comparer deux hivers | `maladie`, `zone`, `nomZone`, `saisonA`, `saisonB` |
+| `nuage_croisement` | Vaccination par région (nuage) | `indicateur` (`couv65plus` ou `couvMoins65Risque`), `saison` |
+| `virus_vaccin` | Virus et vaccin | `{}` (toujours la France, toutes les saisons) |
+
+Le registre (`frontend/src/charts/registre.ts`) sait, pour chaque `typeGraphique` : relire la config venue de
+l'API (une config abîmée retombe sur les valeurs par défaut), la décrire en une ligne
+(« Comparateur · 2025-26 vs 2024-25 · grippe · France »), recharger les données et appeler la même fonction D3.
+Le composant `GraphiqueAnalyse` (`frontend/src/analyses/GraphiqueAnalyse.tsx`) s'en sert pour redessiner le
+graphique dans le tableau de bord et dans l'article publié : le lecteur voit exactement le graphique de
+l'analyste, interactif, pas une image.
+
+Dans le texte d'un article (Markdown), une ligne `[graphique]` place le graphique à cet endroit ; sans cette
+ligne, il vient après le texte (`frontend/src/articles/decouperTexte.ts`).
+
+La rédaction et la validation se font dans le tableau de bord (`#/tableau-de-bord`) ; l'ancienne adresse
+`#/redaction` y renvoie. Détails : [guides/04_tableau-de-bord.md](guides/04_tableau-de-bord.md) et
+[guides/05_articles.md](guides/05_articles.md).
 
 ## Fonctionnement sans API
 
