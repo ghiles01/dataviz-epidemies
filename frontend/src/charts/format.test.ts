@@ -3,7 +3,7 @@ import { formatDateCourte, formatEntier, formatPourcent, lundiDeSemaine, lundiSe
 
 describe('format', () => {
   it('formate les nombres à la française', () => {
-    expect(formatEntier(1793)).toBe('1 793')
+    expect(formatEntier(1793)).toBe('1\u00a0793')
     expect(formatPourcent(48.5)).toBe('48,5 %')
   })
   it('trouve le lundi d’une semaine ISO', () => {
