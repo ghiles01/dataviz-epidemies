@@ -2,8 +2,10 @@
  * Lectures publiques : une fonction par fichier de public/donnees/ (et par route de /api/donnees).
  * Chaque fonction passe par lirePublic : API si elle est configurée, copie JSON sinon, avec cache.
  */
+import { API_CONFIGUREE } from '../config'
 import { lireFichier, lirePublic } from './client'
 import type {
+  Article,
   ContoursRegions,
   Incidence,
   IndicateurSaison,
@@ -53,4 +55,14 @@ export function lireCroisementsSaisons(): Promise<LigneSaison[]> {
 /** Contours des 13 régions (fichier statique, pas de route dans l'API). */
 export function lireContoursRegions(): Promise<ContoursRegions> {
   return lireFichier('regions.geojson')
+}
+
+/** Articles publiés. Ils n'existent que dans l'API : sans API (GitHub Pages), la liste est vide. */
+export async function lireArticlesPublies(): Promise<Article[]> {
+  if (!API_CONFIGUREE) return []
+  try {
+    return await lirePublic<Article[]>('/api/articles', 'articles.json')
+  } catch {
+    return []
+  }
 }

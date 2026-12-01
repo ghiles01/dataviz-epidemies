@@ -18,7 +18,7 @@ export default function VueVirusVaccin() {
   const saisons = useMemo(() => (donnees ? preparerVirusVaccin(donnees.lignes, donnees.virus) : []), [donnees])
 
   return (
-    <section className="section-vue">
+    <section id="virus-vaccin" className="section-vue">
       <h2>Quel virus, quel vaccin, quel hiver ?</h2>
       <p className="chapeau">
         Trois graphiques alignés sur les mêmes saisons

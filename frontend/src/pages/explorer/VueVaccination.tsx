@@ -35,7 +35,7 @@ export default function VueVaccination() {
   const libelle = INDICATEURS_COUVERTURE[indicateur]
 
   return (
-    <section className="section-vue">
+    <section id="vaccination" className="section-vue">
       <h2>Vaccination et force de l'hiver, région par région</h2>
       <p className="chapeau">
         Couverture vaccinale contre la grippe (Santé publique France) et pic de grippe de la même saison (réseau
