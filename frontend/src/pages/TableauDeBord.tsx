@@ -1,10 +1,419 @@
-/** Tableau de bord (comptes) : croisements, calculs, sauvegarde d'une analyse et rédaction d'un article.
- *  À implémenter (lot 4). */
+/**
+ * Tableau de bord des analystes et des admins (maquette 5).
+ *
+ * Trois colonnes :
+ * - à gauche, « Mes analyses » (graphiques enregistrés depuis Explorer) et « Articles » avec leur statut ;
+ * - au centre, la rédaction d'un article : titre, chapeau, texte Markdown et graphique inséré, redessiné
+ *   en D3 à partir de l'analyse choisie (charts/registre.ts) ;
+ * - à droite, pour un admin, les articles soumis à valider (publier, ou refuser avec un commentaire).
+ * Circuit d'un article : brouillon → soumis → publié ou refusé (un article refusé modifié redevient brouillon).
+ */
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import GraphiqueAnalyse from '../analyses/GraphiqueAnalyse'
+import {
+  creerArticle,
+  lireAnalyses,
+  lireMesArticles,
+  modifierArticle,
+  publierArticle,
+  refuserArticle,
+  soumettreArticle,
+  supprimerAnalyse,
+  supprimerArticle,
+} from '../api/redaction'
+import type { Analyse, Article, StatutArticle } from '../api/types'
+import { useAuth } from '../auth/useAuth'
+import { decrireAnalyse } from '../charts/registre'
+import { API_CONFIGUREE } from '../config'
+import PastilleStatut from './tableau-de-bord/PastilleStatut'
+import ValidationAdmin from './tableau-de-bord/ValidationAdmin'
+
+interface Brouillon {
+  id: number | null
+  titre: string
+  chapeau: string
+  texte: string
+  analyseId: number | null
+  statut: StatutArticle | null
+  commentaireAdmin: string | null
+  /** Analyse liée telle que renvoyée avec l'article (utile quand elle n'est pas dans « Mes analyses »). */
+  analyse: Analyse | null
+  auteurNom: string | null
+}
+
+const VIDE: Brouillon = {
+  id: null,
+  titre: '',
+  chapeau: '',
+  texte: '',
+  analyseId: null,
+  statut: null,
+  commentaireAdmin: null,
+  analyse: null,
+  auteurNom: null,
+}
+
+function depuisArticle(a: Article): Brouillon {
+  return {
+    id: a.id,
+    titre: a.titre,
+    chapeau: a.chapeau,
+    texte: a.texte,
+    analyseId: a.analyseId,
+    statut: a.statut,
+    commentaireAdmin: a.commentaireAdmin,
+    analyse: a.analyse,
+    auteurNom: a.auteurNom,
+  }
+}
+
+function message(e: unknown): string {
+  return e instanceof Error ? e.message : String(e)
+}
+
 export default function TableauDeBord() {
+  const { utilisateur, jeton } = useAuth()
+  const estAdmin = utilisateur?.role === 'admin'
+  const [analyses, setAnalyses] = useState<Analyse[] | null>(null)
+  const [articles, setArticles] = useState<Article[] | null>(null)
+  const [erreurChargement, setErreurChargement] = useState<string | null>(null)
+  const [brouillon, setBrouillon] = useState<Brouillon>(VIDE)
+  const [enCours, setEnCours] = useState(false)
+  const [retour, setRetour] = useState<{ type: 'succes' | 'erreur'; texte: string } | null>(null)
+
+  const recharger = useCallback(async () => {
+    if (!jeton) return
+    try {
+      const [a, b] = await Promise.all([lireAnalyses(jeton), lireMesArticles(jeton)])
+      setAnalyses(a)
+      setArticles(b)
+      setErreurChargement(null)
+    } catch (e) {
+      setErreurChargement(message(e))
+    }
+  }, [jeton])
+
+  useEffect(() => {
+    if (!API_CONFIGUREE || !jeton) return
+    let actif = true
+    Promise.all([lireAnalyses(jeton), lireMesArticles(jeton)])
+      .then(([a, b]) => {
+        if (!actif) return
+        setAnalyses(a)
+        setArticles(b)
+      })
+      .catch((e: unknown) => actif && setErreurChargement(message(e)))
+    return () => {
+      actif = false
+    }
+  }, [jeton])
+
+  // Un admin voit tous les articles : sa liste de gauche ne montre que les siens, la validation le reste.
+  const mesArticles = useMemo(
+    () => (articles ?? []).filter((a) => a.auteurId === utilisateur?.id),
+    [articles, utilisateur],
+  )
+  const aValider = useMemo(() => (articles ?? []).filter((a) => a.statut === 'soumis'), [articles])
+
+  const modifiable = brouillon.statut === null || brouillon.statut === 'brouillon' || brouillon.statut === 'refuse'
+  const analyseInseree =
+    (analyses ?? []).find((a) => a.id === brouillon.analyseId) ??
+    (brouillon.analyse?.id === brouillon.analyseId ? brouillon.analyse : null)
+
+  function changer<K extends keyof Brouillon>(cle: K, valeur: Brouillon[K]) {
+    setBrouillon((b) => ({ ...b, [cle]: valeur }))
+  }
+
+  function ouvrir(article: Article | null) {
+    setBrouillon(article ? depuisArticle(article) : VIDE)
+    setRetour(null)
+  }
+
+  /** Enregistre le brouillon (création ou modification) et renvoie l'article à jour. */
+  async function enregistrer(): Promise<Article | null> {
+    if (!jeton) return null
+    if (!brouillon.titre.trim()) {
+      setRetour({ type: 'erreur', texte: 'Donnez un titre à l’article.' })
+      return null
+    }
+    const contenu = {
+      titre: brouillon.titre.trim(),
+      chapeau: brouillon.chapeau,
+      texte: brouillon.texte,
+      analyseId: brouillon.analyseId,
+    }
+    const article =
+      brouillon.id === null ? await creerArticle(jeton, contenu) : await modifierArticle(jeton, brouillon.id, contenu)
+    setBrouillon(depuisArticle(article))
+    return article
+  }
+
+  async function action(faire: () => Promise<string | null>) {
+    setEnCours(true)
+    setRetour(null)
+    try {
+      const texte = await faire()
+      if (texte) setRetour({ type: 'succes', texte })
+      await recharger()
+    } catch (e) {
+      setRetour({ type: 'erreur', texte: message(e) })
+    } finally {
+      setEnCours(false)
+    }
+  }
+
+  const enregistrerBrouillon = () => action(async () => ((await enregistrer()) ? 'Brouillon enregistré.' : null))
+  const soumettre = () =>
+    action(async () => {
+      const article = await enregistrer()
+      if (!article || !jeton) return null
+      setBrouillon(depuisArticle(await soumettreArticle(jeton, article.id)))
+      return 'Article soumis : un administrateur va le relire.'
+    })
+  const supprimer = () =>
+    action(async () => {
+      if (!jeton || brouillon.id === null) return null
+      if (!window.confirm(`Supprimer l'article « ${brouillon.titre} » ?`)) return null
+      await supprimerArticle(jeton, brouillon.id)
+      setBrouillon(VIDE)
+      return 'Article supprimé.'
+    })
+  const retirerAnalyse = (analyse: Analyse) =>
+    action(async () => {
+      if (!jeton) return null
+      if (!window.confirm(`Supprimer l'analyse « ${analyse.titre} » ?`)) return null
+      await supprimerAnalyse(jeton, analyse.id)
+      if (brouillon.analyseId === analyse.id) changer('analyseId', null)
+      return 'Analyse supprimée.'
+    })
+  const publier = (article: Article) =>
+    action(async () => {
+      if (!jeton) return null
+      const publie = await publierArticle(jeton, article.id)
+      if (brouillon.id === publie.id) setBrouillon(depuisArticle(publie))
+      return `« ${publie.titre} » est publié sur le site.`
+    })
+  const refuser = (article: Article, commentaire: string) =>
+    action(async () => {
+      if (!jeton) return null
+      const refuse = await refuserArticle(jeton, article.id, commentaire)
+      if (brouillon.id === refuse.id) setBrouillon(depuisArticle(refuse))
+      return `« ${refuse.titre} » est renvoyé à son auteur.`
+    })
+
+  if (!API_CONFIGUREE)
+    return (
+      <section>
+        <h1>Tableau de bord</h1>
+        <p className="erreur">L'API n'est pas configurée : le tableau de bord en a besoin.</p>
+      </section>
+    )
+
   return (
-    <section>
-      <h1>TableauDeBord</h1>
-      <p className="a-faire">Page à implémenter (lot 4).</p>
-    </section>
+    <div className={`tdb ${estAdmin ? 'tdb-admin' : ''}`}>
+      {/* --- Colonne gauche : analyses et articles --- */}
+      <div className="tdb-colonne">
+        <div className="tdb-carte">
+          <div className="tdb-carte-titre">
+            <h2>Mes analyses</h2>
+            <Link to="/explorer" className="lien-action">
+              + Nouvelle
+            </Link>
+          </div>
+          {erreurChargement && <p className="erreur">Impossible de charger : {erreurChargement}</p>}
+          {!erreurChargement && analyses === null && <p className="chargement">Chargement…</p>}
+          {analyses?.length === 0 && (
+            <p className="tdb-vide">
+              Aucune analyse. Dans <Link to="/explorer">Explorer</Link>, réglez un graphique puis « Enregistrer comme
+              analyse ».
+            </p>
+          )}
+          <ul className="tdb-liste">
+            {(analyses ?? []).map((a) => (
+              <li key={a.id} className={a.id === brouillon.analyseId ? 'choisi' : ''}>
+                <button
+                  type="button"
+                  className="tdb-element"
+                  disabled={!modifiable}
+                  title={modifiable ? 'Insérer dans l’article' : undefined}
+                  onClick={() => changer('analyseId', a.id)}
+                >
+                  <span className="tdb-element-titre">{a.titre}</span>
+                  <span className="tdb-element-detail">{decrireAnalyse(a.typeGraphique, a.config)}</span>
+                </button>
+                <button
+                  type="button"
+                  className="tdb-supprimer"
+                  aria-label={`Supprimer l'analyse ${a.titre}`}
+                  onClick={() => retirerAnalyse(a)}
+                >
+                  ×
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="tdb-carte">
+          <div className="tdb-carte-titre">
+            <h2>Articles</h2>
+            <button type="button" className="lien-action" onClick={() => ouvrir(null)}>
+              + Nouveau
+            </button>
+          </div>
+          {articles !== null && mesArticles.length === 0 && <p className="tdb-vide">Aucun article pour l'instant.</p>}
+          <ul className="tdb-liste">
+            {mesArticles.map((a) => (
+              <li key={a.id} className={a.id === brouillon.id ? 'choisi' : ''}>
+                <button type="button" className="tdb-element tdb-element-article" onClick={() => ouvrir(a)}>
+                  <span className="tdb-element-titre">{a.titre}</span>
+                  <PastilleStatut statut={a.statut} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      {/* --- Colonne centrale : rédaction --- */}
+      <section className="tdb-centre" aria-labelledby="titre-redaction">
+        <h1 id="titre-redaction">{brouillon.id === null ? 'Rédiger un article' : modifiable ? 'Modifier l’article' : 'Lire l’article'}</h1>
+        <p className="chapeau">Les articles publiés apparaissent sur le site public avec leurs graphiques interactifs.</p>
+
+        <div className="tdb-carte tdb-editeur">
+          {brouillon.statut && (
+            <div className="tdb-etat">
+              <PastilleStatut statut={brouillon.statut} />
+              {brouillon.auteurNom && brouillon.auteurNom !== utilisateur?.nom && <span>par {brouillon.auteurNom}</span>}
+              {brouillon.statut === 'soumis' && <span>En attente de validation par un administrateur.</span>}
+              {brouillon.statut === 'publie' && <span>Visible sur le site public.</span>}
+            </div>
+          )}
+          {brouillon.statut === 'refuse' && brouillon.commentaireAdmin && (
+            <div className="tdb-commentaire">
+              <strong>Commentaire de l'administrateur :</strong> {brouillon.commentaireAdmin}
+              <br />
+              Modifiez l'article puis soumettez-le de nouveau.
+            </div>
+          )}
+
+          <label htmlFor="article-titre">Titre</label>
+          <input
+            id="article-titre"
+            className="tdb-titre"
+            value={brouillon.titre}
+            maxLength={200}
+            readOnly={!modifiable}
+            onChange={(e) => changer('titre', e.target.value)}
+          />
+
+          <label htmlFor="article-chapeau">Chapeau</label>
+          <input
+            id="article-chapeau"
+            value={brouillon.chapeau}
+            placeholder="Une phrase qui résume l'article"
+            readOnly={!modifiable}
+            onChange={(e) => changer('chapeau', e.target.value)}
+          />
+
+          <label htmlFor="article-texte">Texte (Markdown)</label>
+          <textarea
+            id="article-texte"
+            rows={12}
+            value={brouillon.texte}
+            placeholder={'## Ce que montrent les données\n…\n\n[graphique]\n\n## Limites\n…'}
+            readOnly={!modifiable}
+            onChange={(e) => changer('texte', e.target.value)}
+          />
+          <p className="tdb-aide">
+            Titres avec ##, listes avec -, **gras**. Une ligne <code>[graphique]</code> place le graphique inséré à cet
+            endroit (sinon il s'affiche après le texte).
+          </p>
+
+          <div className="tdb-graphique-titre">
+            <label htmlFor="article-analyse">Graphique inséré</label>
+            <select
+              id="article-analyse"
+              value={brouillon.analyseId ?? ''}
+              disabled={!modifiable}
+              onChange={(e) => changer('analyseId', e.target.value === '' ? null : Number(e.target.value))}
+            >
+              <option value="">Aucun graphique</option>
+              {analyseInseree && !(analyses ?? []).some((a) => a.id === analyseInseree.id) && (
+                <option value={analyseInseree.id}>{analyseInseree.titre}</option>
+              )}
+              {(analyses ?? []).map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.titre}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="tdb-graphique">
+            {analyseInseree ? (
+              <>
+                <p className="tdb-element-detail">{decrireAnalyse(analyseInseree.typeGraphique, analyseInseree.config)}</p>
+                <GraphiqueAnalyse typeGraphique={analyseInseree.typeGraphique} config={analyseInseree.config} />
+              </>
+            ) : (
+              <p className="tdb-vide">Choisissez une de vos analyses pour l'insérer dans l'article.</p>
+            )}
+          </div>
+
+          <div className="tdb-boutons">
+            {modifiable && (
+              <>
+                <button type="button" className="bouton-secondaire" disabled={enCours} onClick={enregistrerBrouillon}>
+                  Enregistrer le brouillon
+                </button>
+                <button type="button" className="bouton-noir" disabled={enCours} onClick={soumettre}>
+                  Soumettre pour validation
+                </button>
+              </>
+            )}
+            {brouillon.id !== null && (brouillon.statut !== 'publie' || estAdmin) && (
+              <button type="button" className="bouton-danger" disabled={enCours} onClick={supprimer}>
+                Supprimer
+              </button>
+            )}
+          </div>
+          {retour && (
+            <p className={retour.type === 'erreur' ? 'erreur' : 'succes'} role="status">
+              {retour.texte}
+            </p>
+          )}
+        </div>
+      </section>
+
+      {/* --- Colonne droite : validation (admin) ou rappel du circuit --- */}
+      <aside className="tdb-colonne">
+        {estAdmin ? (
+          <ValidationAdmin
+            articles={aValider}
+            enCours={enCours}
+            surLire={ouvrir}
+            surPublier={publier}
+            surRefuser={refuser}
+          />
+        ) : (
+          <div className="tdb-carte tdb-circuit">
+            <h2>Circuit d'un article</h2>
+            <ol>
+              <li>
+                <PastilleStatut statut="brouillon" /> vous rédigez, enregistrez autant que nécessaire ;
+              </li>
+              <li>
+                <PastilleStatut statut="soumis" /> un administrateur relit ;
+              </li>
+              <li>
+                <PastilleStatut statut="publie" /> l'article paraît sur le site, ou <PastilleStatut statut="refuse" />{' '}
+                il revient avec un commentaire.
+              </li>
+            </ol>
+          </div>
+        )}
+      </aside>
+    </div>
   )
 }
