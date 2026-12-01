@@ -1,5 +1,7 @@
-import { useEffect } from 'react'
-import { NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { useEffect, useRef } from 'react'
+import { NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { RouteProtegee } from './auth/AuthContext'
+import { useAuth } from './auth/useAuth'
 import Accueil from './pages/Accueil'
 import ArticleDetail from './pages/ArticleDetail'
 import Articles from './pages/Articles'
@@ -14,6 +16,25 @@ export default function App() {
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [pathname])
+  const { utilisateur, deconnexion } = useAuth()
+  const navigate = useNavigate()
+  // Déconnexion : on revient d'abord à l'accueil, puis on oublie le compte. Dans l'autre ordre, une page
+  // protégée ouverte renverrait vers l'écran de connexion avant que la navigation n'ait lieu.
+  const sortieDemandee = useRef(false)
+  function seDeconnecter() {
+    if (pathname === '/') return deconnexion()
+    sortieDemandee.current = true
+    navigate('/')
+  }
+  useEffect(() => {
+    if (sortieDemandee.current && pathname === '/') {
+      sortieDemandee.current = false
+      deconnexion()
+    }
+  }, [pathname, deconnexion])
+
+  // La page Connexion occupe tout l'écran, sans en-tête ni pied de page (maquette 6).
+  if (pathname === '/connexion') return <Connexion />
 
   return (
     <>
@@ -29,7 +50,16 @@ export default function App() {
           <NavLink to="/explorer">Explorer</NavLink>
           <NavLink to="/articles">Articles</NavLink>
           <NavLink to="/tableau-de-bord">Tableau de bord</NavLink>
-          <NavLink to="/connexion">Connexion</NavLink>
+          {utilisateur ? (
+            <span className="compte">
+              <span className="compte-nom">{utilisateur.nom}</span>
+              <button type="button" className="lien-bouton" onClick={seDeconnecter}>
+                Déconnexion
+              </button>
+            </span>
+          ) : (
+            <NavLink to="/connexion">Connexion</NavLink>
+          )}
         </nav>
       </header>
       <main>
@@ -39,10 +69,23 @@ export default function App() {
           <Route path="/explorer" element={<Explorer />} />
           <Route path="/articles" element={<Articles />} />
           <Route path="/articles/:id" element={<ArticleDetail />} />
-          <Route path="/connexion" element={<Connexion />} />
-          {/* Espace des comptes : à protéger avec <RouteProtegee> (src/auth/AuthContext.tsx) */}
-          <Route path="/tableau-de-bord" element={<TableauDeBord />} />
-          <Route path="/redaction" element={<Redaction />} />
+          {/* Espace des comptes : réservé aux utilisateurs connectés */}
+          <Route
+            path="/tableau-de-bord"
+            element={
+              <RouteProtegee>
+                <TableauDeBord />
+              </RouteProtegee>
+            }
+          />
+          <Route
+            path="/redaction"
+            element={
+              <RouteProtegee>
+                <Redaction />
+              </RouteProtegee>
+            }
+          />
         </Routes>
       </main>
       <footer className="pied">Données : réseau Sentinelles (Inserm, Sorbonne Université), Santé publique France, OMS.</footer>
