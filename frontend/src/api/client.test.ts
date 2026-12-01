@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { lirePublic, viderCache } from './client'
 
+// Ces tests décrivent le site sans API (GitHub Pages) : on neutralise un éventuel frontend/.env local.
+vi.mock('../config', () => ({ API_URL: '', API_CONFIGUREE: false, DOSSIER_SECOURS: '/donnees/' }))
+
 afterEach(() => {
   viderCache()
   vi.unstubAllGlobals()
