@@ -104,8 +104,6 @@ main { max-width: 1100px; margin: 0 auto; padding: 24px; }
 .carte-vue:hover { border-color: var(--accent); }
 .carte-vue span { color: var(--texte-principal); }
 .carte-vue small { color: var(--texte-secondaire); }
-.liste-articles { list-style: none; padding: 0; display: grid; gap: 16px; }
-.liste-articles p { margin: 4px 0; color: var(--texte-secondaire); }
 .liste-limites li, .liste-sources li { margin-bottom: 6px; }
 .ancre-vue { scroll-margin-top: 16px; }
 
@@ -268,3 +266,8 @@ main.large { max-width: 1440px; }
 .article-graphique figcaption { margin-top: 10px; font-size: 13px; color: var(--texte-secondaire); }
 .article-rappel { margin-top: 32px; padding: 12px 16px; background: var(--surface-2); border-radius: 8px; font-size: 14px; color: var(--texte-secondaire); }
 @media (max-width: 640px) { .article h1 { font-size: 27px; } .article-texte { font-size: 16px; } }
+/* Accueil : les 3 derniers articles côte à côte */
+.cartes-articles-accueil { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-top: 12px; }
+.cartes-articles-accueil .carte-article { height: 100%; box-sizing: border-box; }
+.cartes-articles-accueil .carte-article-titre { font-size: 17px; }
+.lien-tous-articles { display: inline-block; margin-top: 14px; }
