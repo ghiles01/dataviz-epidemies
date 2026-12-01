@@ -2,6 +2,7 @@
  *  de saisons (maquette 2), vaccination par région (maquette 3) et virus et vaccin (maquette 4).
  *  Un clic sur une ligne du calendrier ouvre la saison dans le comparateur. */
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { lireIncidence, lireIndicateursSaison, lireZones, MALADIES } from '../api/donnees'
 import type { Incidence, IndicateurSaison, Maladie, Zone } from '../api/types'
 import { dessinerCalendrier } from '../charts/calendrier'
@@ -74,6 +75,9 @@ export default function Explorer() {
   const [choixA, setChoixA] = useState<string | null>(null)
   const [choixB, setChoixB] = useState<string | null>(null)
   const refComparateur = useRef<HTMLElement>(null)
+  // Lien direct vers une vue depuis l'accueil : #/explorer?vue=vaccination
+  const [parametres] = useSearchParams()
+  const vueDemandee = parametres.get('vue')
 
   useEffect(() => {
     lireZones()
@@ -100,6 +104,15 @@ export default function Explorer() {
 
   // Tant que la nouvelle maladie n'est pas chargée, on n'affiche pas l'ancienne.
   const pret = incidence?.maladie === maladie
+
+  // Défile jusqu'à la vue demandée une fois le calendrier dessiné (la page a alors sa hauteur définitive).
+  useEffect(() => {
+    if (!vueDemandee || !pret) return
+    const minuteur = window.setTimeout(() => {
+      document.getElementById(vueDemandee)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }, 300)
+    return () => window.clearTimeout(minuteur)
+  }, [vueDemandee, pret])
   const messageErreur = erreur?.maladie === maladie ? erreur.message : null
   const points = useMemo(() => (pret ? incidence.zones[codeZone] ?? [] : []), [pret, incidence, codeZone])
   const zone = zones.find((z) => z.code === codeZone) ?? ZONE_PAR_DEFAUT
@@ -143,7 +156,7 @@ export default function Explorer() {
 
   return (
     <>
-      <section>
+      <section id="calendrier" className="ancre-vue">
         <h1>Calendrier des épidémies</h1>
         <p className="chapeau">
           Chaque ligne est un hiver, chaque case une semaine. Plus la case est foncée, plus il y a de malades. Cliquer
@@ -177,7 +190,7 @@ export default function Explorer() {
         </div>
       </section>
 
-      <section ref={refComparateur} className="section-vue">
+      <section id="comparateur" ref={refComparateur} className="section-vue">
         <h2>Comparer deux hivers</h2>
         <p className="chapeau">
           {nomMaladie}, {codeZone === 'FR' ? 'France entière' : zone.nom}. Les autres hivers depuis{' '}
