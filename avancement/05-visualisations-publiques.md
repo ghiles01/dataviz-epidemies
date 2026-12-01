@@ -1,4 +1,4 @@
-# Étape 5 — Visualisations publiques : calendrier, comparateur, vaccination (30/11-01/12/2026)
+# Étape 5 — Visualisations publiques : calendrier, comparateur, vaccination, virus et vaccin (30/11-01/12/2026)
 
 **Fait (Youcef, lots 3 et 4)**
 - Accès aux données (`frontend/src/api/`) : types des fichiers JSON (`types.ts`) ; `lirePublic` interroge
@@ -16,8 +16,12 @@
 - **Vaccination par région** (`charts/carteRegions.ts`, `charts/nuageCroisement.ts`, maquette 3) : carte des
   13 régions et nuage couverture ↔ pic de grippe, curseur de saison, survol lié dans les deux sens
   (`charts/survolLie.ts`), coefficient de Pearson avec « Corrélation n'est pas causalité ».
-- Page Explorer : les trois vues l'une sous l'autre, maladie et zone partagées entre calendrier et comparateur.
-- 24 tests vitest sur les calculs (rangs et saisons, pics, médiane, classement, Pearson, mise en forme).
+- **Virus et vaccin** (`charts/virusVaccin.ts`, maquette 4) : trois graphiques empilés sur les saisons
+  2008-09 → 2025-26, chacun avec sa propre échelle (pic de grippe, parts H1N1/H3N2/B empilées à 100 %,
+  efficacité du vaccin avec IC 95 %), ▲ quand la souche H3N2 du vaccin change, colonne éclairée dans les trois
+  graphiques au survol avec info-bulle commune, légende cliquable pour isoler un sous-type.
+- Page Explorer : les quatre vues l'une sous l'autre, maladie et zone partagées entre calendrier et comparateur.
+- 28 tests vitest sur les calculs (rangs et saisons, pics, médiane, classement, Pearson, parts empilées, mise en forme).
 - Vérifié dans le navigateur sous `/dataviz-epidemies/` (comme sur GitHub Pages), sur ordinateur et sur mobile.
 
 **Décisions**
@@ -32,6 +36,6 @@
 
 **Problèmes / questions ouvertes**
 - Bouton « Créer une analyse » de la maquette 3 : attend les comptes (lot 4).
-- Reste la vue Virus et vaccin (maquette 4) pour finir les vues publiques.
+- Virus et vaccin : « n=… » affiché sous les saisons où moins de 100 virus ont été typés (2020-21), parts peu fiables.
 - Premier constat à discuter dans un article : en 2025-26, r = −0,20 entre couverture des 65 ans et plus et pic
   de grippe sur les 13 régions (corrélation faible).

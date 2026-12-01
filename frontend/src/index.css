@@ -77,3 +77,8 @@ main { max-width: 1100px; margin: 0 auto; padding: 24px; }
 .curseur-saison { display: flex; align-items: center; gap: 12px; }
 .curseur-saison input { width: min(320px, 50vw); accent-color: var(--texte-principal); }
 .graphique .texte-fort { fill: var(--texte-principal); font-weight: 600; }
+
+/* Virus et vaccin */
+.info-bulle .carre { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-left: 4px; }
+.info-bulle .carre:first-child { margin-left: 0; }
+.legende-cliquable g:focus-visible { outline: 2px solid var(--accent); }

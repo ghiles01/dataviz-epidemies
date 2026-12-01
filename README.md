@@ -27,7 +27,7 @@ Page **Explorer** (`#/explorer`) :
 | Calendrier des épidémies | Quels hivers ont été les plus forts depuis 1984, et quand ? | fait |
 | Comparer deux hivers | Où se situe l'hiver en cours par rapport aux autres et à la médiane ? | fait |
 | Vaccination par région | Les régions moins vaccinées ont-elles des hivers plus forts ? | fait |
-| Virus et vaccin | Les hivers dominés par H3N2 ou mal couverts par le vaccin sont-ils plus forts ? | à faire |
+| Virus et vaccin | Les hivers dominés par H3N2 ou mal couverts par le vaccin sont-ils plus forts ? | fait |
 
 ## Architecture
 
