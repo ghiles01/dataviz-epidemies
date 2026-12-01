@@ -8,6 +8,9 @@ DATABASE_URL = os.environ.get(
     "DATABASE_URL", "postgresql+psycopg://dataviz:dataviz@localhost:5432/dataviz"
 )
 
+# EXIGER_BASE=1 : échouer si la base n'est pas joignable (tâche automatique), au lieu d'écrire seulement le JSON.
+EXIGER_BASE = os.environ.get("EXIGER_BASE") == "1"
+
 # Fichiers téléchargés (non versionnés, voir .gitignore).
 DOSSIER_BRUT = Path(os.environ.get("DOSSIER_BRUT", RACINE_PIPELINE / "donnees" / "brut"))
 

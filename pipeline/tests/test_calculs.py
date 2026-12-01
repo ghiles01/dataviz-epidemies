@@ -102,3 +102,30 @@ def test_exporter(tmp_path: Path):
     assert grippe["zones"]["FR"][1] == {"semaine": 202536, "saison": "2025-26", "rang": 1, "taux100k": 10,
                                          "taux100kBas": 1, "taux100kHaut": 2}
     assert json.loads((tmp_path / "zones.json").read_text(encoding="utf-8"))[0]["code"] == "FR"
+
+
+def test_saison_actuelle():
+    from datetime import date
+
+    from pipeline.transformation.saisons import saison_actuelle
+    assert saison_actuelle(date(2026, 12, 1)) == "2026-27"
+    assert saison_actuelle(date(2027, 8, 20)) == "2026-27"     # semaine 33 : encore la saison 2026-27
+    assert saison_actuelle(date(2027, 9, 1)) == "2027-28"      # semaine 35 : nouvelle saison
+
+
+def test_charger_exige_la_base(monkeypatch, tmp_path):
+    """Avec EXIGER_BASE=1, une base injoignable arrête le pipeline (la tâche automatique échoue)."""
+    import pytest
+
+    import pipeline.__main__ as principal
+    monkeypatch.setattr(principal, "EXIGER_BASE", True)
+    monkeypatch.setattr(principal, "DATABASE_URL", "postgresql+psycopg://x:x@127.0.0.1:1/x?connect_timeout=2")
+    monkeypatch.setattr(principal, "DOSSIER_EXPORT", tmp_path)
+    monkeypatch.setattr(principal, "exporter", lambda *args, **kwargs: None)
+    monkeypatch.setattr(principal.sentinelles, "lire_tout", lambda dossier: incidence_test())
+    monkeypatch.setattr(principal.flunet, "lire", lambda chemin: pd.DataFrame(
+        columns=["saison", "h1n1", "h3n2", "a_non_sous_type", "b", "total", "part_h1n1", "part_h3n2", "part_b", "dominant"]))
+    monkeypatch.setattr(principal.vaccination, "lire_regions", lambda chemin: pd.DataFrame(
+        columns=["zone_code", "saison", "couv_65plus", "couv_moins65_risque"]))
+    with pytest.raises(SystemExit, match="EXIGER_BASE"):
+        principal.charger()

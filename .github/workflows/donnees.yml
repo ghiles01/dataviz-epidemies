@@ -1,0 +1,77 @@
+# Mise à jour automatique des données, chaque lundi matin (et à la demande : Actions > Mise à jour des
+# données > Run workflow).
+#   1. télécharge les sources (Sentinelles, FluNet, Santé publique France) ;
+#   2. recalcule les indicateurs, remplit la base en ligne (Neon) et réécrit les JSON du site ;
+#   3. si les données ont changé : commit sur main, puis republication du site sur GitHub Pages.
+# À régler une fois : Settings > Secrets and variables > Actions > Secrets > New repository secret
+#   DATABASE_URL = postgresql+psycopg://…@….neon.tech/neondb?sslmode=require  (la même que sur Render)
+name: Mise à jour des données
+
+on:
+  schedule:
+    - cron: "23 5 * * 1"   # lundi 5 h 23 UTC (6 h 23 à Paris en hiver)
+  workflow_dispatch:
+
+permissions:
+  contents: write   # pousser les JSON mis à jour sur main
+  actions: write    # relancer le déploiement GitHub Pages
+
+concurrency:
+  group: donnees
+  cancel-in-progress: false
+
+jobs:
+  mise-a-jour:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Vérifier que l'adresse de la base est configurée
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::Secret DATABASE_URL manquant (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+
+      - name: Installer le pipeline
+        run: pip install -e pipeline
+
+      - name: Télécharger les sources
+        run: python -m pipeline telecharger
+
+      - name: Calculer, remplir la base et écrire les JSON du site
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          EXIGER_BASE: "1"
+        run: python -m pipeline charger
+
+      - name: Enregistrer les JSON s'ils ont changé
+        id: enregistrement
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add frontend/public/donnees
+          if git diff --cached --quiet; then
+            echo "Aucune donnée nouvelle cette semaine."
+            echo "change=non" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git commit -m "Données : mise à jour automatique du $(date -u +%d/%m/%Y)"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          echo "change=oui" >> "$GITHUB_OUTPUT"
+
+      # Un push fait avec le jeton de la tâche ne relance pas les autres workflows : on relance donc
+      # le déploiement du site explicitement.
+      - name: Republier le site
+        if: steps.enregistrement.outputs.change == 'oui'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main

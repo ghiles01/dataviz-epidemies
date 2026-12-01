@@ -31,7 +31,14 @@ def rang_dans_saison(semaine: int) -> int:
     return (semaine_vers_date(semaine) - lundi_debut).days // 7
 
 
-SAISON_EN_COURS = "2026-27"
+def saison_actuelle(jour: date | None = None) -> str:
+    """Saison qui contient le jour donné (aujourd'hui par défaut) : 1er décembre 2026 -> "2026-27"."""
+    annee, numero, _ = (jour or date.today()).isocalendar()
+    return saison_de_semaine(annee * 100 + numero)
+
+
+# Calculée au lancement : le pipeline peut tourner chaque semaine sans être modifié.
+SAISON_EN_COURS = saison_actuelle()
 SEMAINES_PAR_SAISON = 52
 SEMAINES_VIDES_TOLEREES = 2
 
