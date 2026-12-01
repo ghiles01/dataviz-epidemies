@@ -118,8 +118,6 @@ export interface OptionsComparateur {
 }
 
 const MARGE = { haut: 28, droite: 16, bas: 32, gauche: 48 }
-/** En dessous de cette largeur, la légende passe au-dessus du graphique (sur deux colonnes). */
-const LARGEUR_ETROITE = 600
 
 /** Dessine le comparateur dans `conteneur` et renvoie la fonction de nettoyage. */
 export function dessinerComparateur(
@@ -136,9 +134,8 @@ export function dessinerComparateur(
   const grises = [...courbes].filter(([s]) => s >= PREMIERE_SAISON_GRISE && s !== saisonA && s !== saisonB)
 
   const largeur = Math.max(conteneur.clientWidth, 300)
-  const etroit = largeur < LARGEUR_ETROITE
-  const margeHaut = etroit ? 78 : MARGE.haut
-  const hauteur = Math.round(Math.min(520, Math.max(340, largeur * 0.55))) + (etroit ? 50 : 0)
+  const margeHaut = MARGE.haut
+  const hauteur = Math.round(Math.min(520, Math.max(340, largeur * 0.55)))
   const largeurUtile = largeur - MARGE.gauche - MARGE.droite
   const hauteurUtile = hauteur - margeHaut - MARGE.bas
 
@@ -154,12 +151,26 @@ export function dessinerComparateur(
     .y((v) => y(v as number))
     .curve(d3.curveMonotoneX)
 
+  // --- Légende, en HTML au-dessus du graphique (elle passe à la ligne au lieu de déborder) ---
+  const entrees = [
+    { texte: saisonA, couleur: COULEUR_A, style: 'solid', epaisseur: 3 },
+    { texte: saisonB, couleur: COULEUR_B, style: 'solid', epaisseur: 3 },
+    { texte: `Médiane ${MEDIANE_DEBUT.slice(0, 4)}-${Number(MEDIANE_FIN.slice(0, 4)) + 1}`, couleur: COULEUR_MEDIANE, style: 'dashed', epaisseur: 2 },
+    { texte: `Autres hivers depuis ${PREMIERE_SAISON_GRISE}`, couleur: COULEUR_AUTRES, style: 'solid', epaisseur: 2 },
+  ]
+  const legende = d3.select(conteneur).append('div').attr('class', 'legende-html')
+  const elements = legende.selectAll('span.classe').data(entrees).join('span').attr('class', 'classe')
+  elements
+    .append('span')
+    .attr('class', 'trait')
+    .style('border-top', (e) => `${e.epaisseur}px ${e.style} ${e.couleur}`)
+  elements.append('span').text((e) => e.texte)
+
   const svg = d3
     .select(conteneur)
     .append('svg')
     .attr('class', 'comparateur')
-    .attr('width', largeur)
-    .attr('height', hauteur)
+    // Le dessin s'adapte à la largeur du cadre (viewBox + largeur 100 % en CSS) : jamais de débordement.
     .attr('viewBox', `0 0 ${largeur} ${hauteur}`)
     .attr('role', 'img')
     .attr(
@@ -309,40 +320,6 @@ export function dessinerComparateur(
     .attr('font-weight', 600)
     .text((p) => `${p.saison} · pic ${formatEntier(p.valeur)}`)
 
-  // --- Légende (en haut à droite) ---
-  const entrees = [
-    { texte: saisonA, couleur: COULEUR_A, pointilles: false, epaisseur: 2.5 },
-    { texte: saisonB, couleur: COULEUR_B, pointilles: false, epaisseur: 2.5 },
-    { texte: `Médiane ${MEDIANE_DEBUT.slice(0, 4)}-${Number(MEDIANE_FIN.slice(0, 4)) + 1}`, couleur: COULEUR_MEDIANE, pointilles: true, epaisseur: 1.75 },
-    { texte: `Autres hivers depuis ${PREMIERE_SAISON_GRISE}`, couleur: COULEUR_AUTRES, pointilles: false, epaisseur: 2 },
-  ]
-  const legende = svg
-    .append('g')
-    .attr('class', 'legende')
-    .attr('pointer-events', 'none')
-    .attr('transform', etroit ? 'translate(4,8)' : `translate(${largeur - MARGE.droite - 190},${margeHaut + 4})`)
-  const elements = legende
-    .selectAll('g')
-    .data(entrees)
-    .join('g')
-    .attr('transform', (_, i) =>
-      etroit ? `translate(${(i % 2) * Math.min(170, largeur / 2)},${Math.floor(i / 2) * 20})` : `translate(0,${i * 20})`,
-    )
-  elements
-    .append('line')
-    .attr('x2', 24)
-    .attr('y1', 0)
-    .attr('y2', 0)
-    .attr('stroke', (e) => e.couleur)
-    .attr('stroke-width', (e) => e.epaisseur)
-    .attr('stroke-dasharray', (e) => (e.pointilles ? '5 4' : null))
-  elements
-    .append('text')
-    .attr('class', 'texte-halo')
-    .attr('x', 32)
-    .attr('dy', '0.35em')
-    .text((e) => (etroit ? e.texte.replace(/ depuis .*/, '') : e.texte))
-
   // --- Réticule et info-bulle ---
   const reticule = zone.append('g').attr('pointer-events', 'none').style('display', 'none')
   reticule.append('line').attr('y2', hauteurUtile).attr('stroke', '#0b0b0b')
@@ -385,8 +362,8 @@ export function dessinerComparateur(
       const [cx, cy] = d3.pointer(evenement, conteneur)
       const noeud = info.node() as HTMLDivElement
       const l = noeud.offsetWidth
-      const gauche = cx + 16 + l > largeur ? cx - 16 - l : cx + 16
-      info.style('left', `${gauche}px`).style('top', `${Math.min(cy + 12, hauteur - noeud.offsetHeight)}px`)
+      const gauche = cx + 16 + l > conteneur.clientWidth ? cx - 16 - l : cx + 16
+      info.style('left', `${gauche}px`).style('top', `${Math.min(cy + 12, conteneur.clientHeight - noeud.offsetHeight)}px`)
     })
     .on('mouseleave', () => {
       reticule.style('display', 'none')
@@ -394,6 +371,7 @@ export function dessinerComparateur(
     })
 
   return () => {
+    legende.remove()
     svg.remove()
     info.remove()
   }
