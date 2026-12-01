@@ -97,8 +97,8 @@ export function dessinerNuage(conteneur: HTMLElement, lignes: VaccinationRegion[
     .select(conteneur)
     .append('svg')
     .attr('class', 'nuage')
-    .attr('width', largeur)
-    .attr('height', hauteur)
+    // Le dessin s'adapte à la largeur du cadre (viewBox + largeur 100 % en CSS) : jamais de débordement.
+    .attr('viewBox', `0 0 ${largeur} ${hauteur}`)
     .attr('role', 'img')
     .attr(
       'aria-label',
@@ -232,7 +232,7 @@ export function dessinerNuage(conteneur: HTMLElement, lignes: VaccinationRegion[
     info.style('display', null)
     const [cx, cy] = d3.pointer(evenement, conteneur)
     const noeud = info.node() as HTMLDivElement
-    const gauche = cx + 16 + noeud.offsetWidth > largeur ? cx - 16 - noeud.offsetWidth : cx + 16
+    const gauche = cx + 16 + noeud.offsetWidth > conteneur.clientWidth ? cx - 16 - noeud.offsetWidth : cx + 16
     info.style('left', `${gauche}px`).style('top', `${Math.max(0, cy - noeud.offsetHeight - 8)}px`)
   }
 

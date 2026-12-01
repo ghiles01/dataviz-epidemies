@@ -101,7 +101,7 @@ export interface OptionsCalendrier {
   saisonsMarquees?: { saison: string; couleur: string }[]
 }
 
-const MARGE = { haut: 6, droite: 8, bas: 74, gauche: 64 }
+const MARGE = { haut: 6, droite: 8, bas: 30, gauche: 64 }
 const HAUTEUR_LIGNE = 16
 const ESPACE = 2
 
@@ -128,12 +128,28 @@ export function dessinerCalendrier(
   const hauteurCase = HAUTEUR_LIGNE - ESPACE
   const arrondi = Math.min(3, largeurCase / 3)
 
+  // --- Légende, en HTML au-dessus du graphique (elle passe à la ligne au lieu de déborder) ---
+  const legende = d3.select(conteneur).append('div').attr('class', 'legende-html')
+  legende.append('span').attr('class', 'legende-titre').text('Cas pour 100 000 hab. :')
+  const classes = legende
+    .selectAll('span.classe')
+    .data(libellesLegende(seuils))
+    .join('span')
+    .attr('class', 'classe')
+  classes
+    .append('span')
+    .attr('class', 'pave')
+    .style('background', (_, i) => COULEURS_SEQUENTIELLES[i])
+  classes.append('span').text((t) => t)
+  const manquante = legende.append('span').attr('class', 'classe')
+  manquante.append('span').attr('class', 'pave').style('background', COULEUR_MANQUANTE)
+  manquante.append('span').text('pas de donnée')
+
   const svg = d3
     .select(conteneur)
     .append('svg')
     .attr('class', 'calendrier')
-    .attr('width', largeur)
-    .attr('height', hauteur)
+    // Le dessin s'adapte à la largeur du cadre (viewBox + largeur 100 % en CSS) : jamais de débordement.
     .attr('viewBox', `0 0 ${largeur} ${hauteur}`)
     .attr('role', 'img')
     .attr(
@@ -252,33 +268,6 @@ export function dessinerCalendrier(
     .attr('y', 18)
     .text((m) => m.libelle)
 
-  // --- Légende ---
-  const legende = svg.append('g').attr('class', 'legende').attr('transform', `translate(${MARGE.gauche},${hauteur - 34})`)
-  const titreLegende = legende.append('text').attr('y', 11).text('Cas pour 100 000 hab. :')
-  const debutCases = (titreLegende.node()?.getComputedTextLength() || 150) + 12
-  const largeurClasse = Math.max(28, Math.min(88, (largeurUtile - debutCases - 120) / (COULEURS_SEQUENTIELLES.length + 1)))
-  const classes = legende
-    .selectAll('g.classe')
-    .data(libellesLegende(seuils))
-    .join('g')
-    .attr('class', 'classe')
-    .attr('transform', (_, i) => `translate(${debutCases + i * largeurClasse},0)`)
-  classes
-    .append('rect')
-    .attr('width', largeurClasse - 4)
-    .attr('height', 14)
-    .attr('rx', 2)
-    .attr('fill', (_, i) => COULEURS_SEQUENTIELLES[i])
-  classes
-    .append('text')
-    .attr('y', 30)
-    .text((t) => t)
-  const manquante = legende
-    .append('g')
-    .attr('transform', `translate(${debutCases + COULEURS_SEQUENTIELLES.length * largeurClasse + 12},0)`)
-  manquante.append('rect').attr('width', 24).attr('height', 14).attr('rx', 2).attr('fill', COULEUR_MANQUANTE)
-  manquante.append('text').attr('x', 30).attr('y', 11).text('pas de donnée')
-
   // --- Info-bulle ---
   const info = d3.select(conteneur).append('div').attr('class', 'info-bulle').attr('role', 'status').style('display', 'none')
 
@@ -323,8 +312,8 @@ export function dessinerCalendrier(
     if (!noeud) return
     const l = noeud.offsetWidth
     const h = noeud.offsetHeight
-    const gauche = px + 16 + l > largeur ? px - 16 - l : px + 16
-    const haut = Math.min(Math.max(0, py - h / 2), hauteur - h)
+    const gauche = px + 16 + l > conteneur.clientWidth ? px - 16 - l : px + 16
+    const haut = Math.min(Math.max(0, py - h / 2), conteneur.clientHeight - h)
     info.style('left', `${gauche}px`).style('top', `${haut}px`)
   }
 
@@ -334,6 +323,7 @@ export function dessinerCalendrier(
   }
 
   return () => {
+    legende.remove()
     svg.remove()
     info.remove()
   }
