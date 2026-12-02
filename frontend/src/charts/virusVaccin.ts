@@ -91,6 +91,8 @@ export function dessinerVirusVaccin(conteneur: HTMLElement, saisons: SaisonVirus
     .paddingOuter(0.05)
   const pas = x.step()
   const libelleCourt = x.bandwidth() < 52
+  // Cadre étroit (article, tableau de bord) : une saison sur deux sous l'axe, sinon les libellés se chevauchent.
+  const unLibelleSurDeux = pas < 40
 
   // Position verticale de chaque panneau
   const yPic0 = ESPACE_TITRE
@@ -180,12 +182,15 @@ export function dessinerVirusVaccin(conteneur: HTMLElement, saisons: SaisonVirus
       .attr('y2', HAUTEUR_PIC)
       .attr('stroke', '#0b0b0b')
       .attr('stroke-dasharray', '4 3')
-    rupture
+    const note = rupture
       .append('text')
       .attr('class', 'texte-halo')
       .attr('x', xr + 6)
       .attr('y', 8)
       .text('mars 2020 : grippe estimée via l’indicateur IRA')
+    // Pas assez de place à droite du trait : la note passe à gauche.
+    const longueurNote = note.node()?.getComputedTextLength() ?? 0
+    if (xr + 6 + longueurNote > largeurUtile) note.attr('x', xr - 6).attr('text-anchor', 'end')
   }
 
   // --- 2. Parts des sous-types ---
@@ -308,7 +313,7 @@ export function dessinerVirusVaccin(conteneur: HTMLElement, saisons: SaisonVirus
     .append('g')
     .attr('transform', `translate(0,${yEff0 + HAUTEUR_EFFICACITE + 20})`)
     .selectAll('text')
-    .data(saisons)
+    .data(saisons.filter((_, i) => !unLibelleSurDeux || i % 2 === 0))
     .join('text')
     .attr('x', (s) => (x(s.saison) ?? 0) + x.bandwidth() / 2)
     .attr('text-anchor', 'middle')

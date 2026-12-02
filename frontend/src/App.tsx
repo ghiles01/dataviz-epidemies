@@ -1,14 +1,16 @@
-import { useEffect, useRef } from 'react'
+import { lazy, Suspense, useEffect, useRef } from 'react'
 import { NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { RouteProtegee } from './auth/AuthContext'
 import { useAuth } from './auth/useAuth'
 import Accueil from './pages/Accueil'
-import ArticleDetail from './pages/ArticleDetail'
 import Articles from './pages/Articles'
 import Connexion from './pages/Connexion'
 import Explorer from './pages/Explorer'
 import Redaction from './pages/Redaction'
 import TableauDeBord from './pages/TableauDeBord'
+
+// Le détail d'un article embarque le moteur Markdown : il n'est téléchargé qu'à l'ouverture d'un article.
+const ArticleDetail = lazy(() => import('./pages/ArticleDetail'))
 
 export default function App() {
   // Chaque nouvelle page s'ouvre en haut (sinon le navigateur garde la position de la page précédente).
@@ -69,7 +71,14 @@ export default function App() {
           <Route path="/" element={<Accueil />} />
           <Route path="/explorer" element={<Explorer />} />
           <Route path="/articles" element={<Articles />} />
-          <Route path="/articles/:id" element={<ArticleDetail />} />
+          <Route
+            path="/articles/:id"
+            element={
+              <Suspense fallback={<p className="chargement">Chargement de l'article…</p>}>
+                <ArticleDetail />
+              </Suspense>
+            }
+          />
           {/* Espace des comptes : réservé aux utilisateurs connectés */}
           <Route
             path="/tableau-de-bord"

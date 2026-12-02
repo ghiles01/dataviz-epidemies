@@ -3,7 +3,7 @@
  * Chaque fonction passe par lirePublic : API si elle est configurée, copie JSON sinon, avec cache.
  */
 import { API_CONFIGUREE } from '../config'
-import { lireFichier, lirePublic } from './client'
+import { appelApi, lireFichier, lirePublic } from './client'
 import type {
   Article,
   ContoursRegions,
@@ -65,4 +65,9 @@ export async function lireArticlesPublies(): Promise<Article[]> {
   } catch {
     return []
   }
+}
+
+/** Un article publié (erreur 404 s'il n'existe pas ou n'est pas publié ; erreur 0 sans API). */
+export function lireArticlePublie(id: number): Promise<Article> {
+  return appelApi<Article>(`/api/articles/${id}`)
 }

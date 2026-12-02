@@ -168,15 +168,17 @@ export default function Accueil() {
       <section>
         <h2>Ce que montrent les données</h2>
         {derniers.length > 0 ? (
-          <ul className="liste-articles">
+          <ul className="cartes-articles cartes-articles-accueil">
             {derniers.map((a) => (
               <li key={a.id}>
-                <Link to={`/articles/${a.id}`}>{a.titre}</Link>
-                <p>{a.chapeau}</p>
-                <small>
-                  {a.auteurNom}
-                  {a.publieLe && ` · ${formatDateCourte(new Date(a.publieLe))}`}
-                </small>
+                <Link to={`/articles/${a.id}`} className="carte-article">
+                  <span className="carte-article-titre">{a.titre}</span>
+                  {a.chapeau && <span className="carte-article-chapeau">{a.chapeau}</span>}
+                  <span className="carte-article-meta">
+                    {a.auteurNom}
+                    {a.publieLe && ` · ${formatDateCourte(new Date(a.publieLe))}`}
+                  </span>
+                </Link>
               </li>
             ))}
           </ul>
@@ -186,7 +188,11 @@ export default function Accueil() {
             attendant, <Link to="/explorer">explorez les données</Link>.
           </p>
         )}
-        {derniers.length > 0 && <Link to="/articles">Tous les articles</Link>}
+        {derniers.length > 0 && (
+          <Link to="/articles" className="lien-action lien-tous-articles">
+            Tous les articles →
+          </Link>
+        )}
       </section>
 
       <section>
