@@ -27,6 +27,7 @@ import { useAuth } from '../auth/useAuth'
 import { decrireAnalyse } from '../charts/registre'
 import { API_CONFIGUREE } from '../config'
 import PastilleStatut from './tableau-de-bord/PastilleStatut'
+import ComptesAdmin from './tableau-de-bord/ComptesAdmin'
 import ValidationAdmin from './tableau-de-bord/ValidationAdmin'
 
 interface Brouillon {
@@ -386,16 +387,19 @@ export default function TableauDeBord() {
         </div>
       </section>
 
-      {/* --- Colonne droite : validation (admin) ou rappel du circuit --- */}
+      {/* --- Colonne droite : validation et comptes (admin), ou rappel du circuit --- */}
       <aside className="tdb-colonne">
         {estAdmin ? (
-          <ValidationAdmin
-            articles={aValider}
-            enCours={enCours}
-            surLire={ouvrir}
-            surPublier={publier}
-            surRefuser={refuser}
-          />
+          <>
+            <ValidationAdmin
+              articles={aValider}
+              enCours={enCours}
+              surLire={ouvrir}
+              surPublier={publier}
+              surRefuser={refuser}
+            />
+            <ComptesAdmin />
+          </>
         ) : (
           <div className="tdb-carte tdb-circuit">
             <h2>Circuit d'un article</h2>

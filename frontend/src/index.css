@@ -271,3 +271,15 @@ main.large { max-width: 1440px; }
 .cartes-articles-accueil .carte-article { height: 100%; box-sizing: border-box; }
 .cartes-articles-accueil .carte-article-titre { font-size: 17px; }
 .lien-tous-articles { display: inline-block; margin-top: 14px; }
+/* Tableau de bord : carte « Comptes (admin) » */
+.tdb-formulaire-compte { display: flex; flex-direction: column; margin-bottom: 8px; }
+.tdb-formulaire-compte label { color: var(--texte-secondaire); font-size: 13px; font-weight: 600; margin: 10px 0 4px; }
+.tdb-formulaire-compte :is(input, select) { font: inherit; font-size: 14px; padding: 8px 10px; border: 1px solid var(--bordure); border-radius: 8px; background: #fff; color: var(--texte-principal); min-width: 0; }
+.tdb-formulaire-compte :is(input, select):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.tdb-comptes > .erreur, .tdb-comptes > .succes { font-size: 14px; margin: 8px 0; }
+.tdb-liste-comptes li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; padding: 8px 2px; }
+.tdb-liste-comptes .tdb-element-detail { grid-column: 1; overflow-wrap: anywhere; }
+.tdb-liste-comptes .role { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+.role { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.role-admin { background: #ece6fa; color: #5b3cb8; }
+.role-analyste { background: #e6f0fb; color: #184f95; }

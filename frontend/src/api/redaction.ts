@@ -1,7 +1,7 @@
 /** Routes réservées aux comptes : connexion, analyses, articles (rédaction, soumission, validation).
  *  Toutes demandent le jeton de l'utilisateur connecté (voir auth/useAuth.ts). */
 import { appelApi } from './client'
-import type { Analyse, Article, ReponseConnexion, StatutArticle, Utilisateur } from './types'
+import type { Analyse, Article, ReponseConnexion, Role, StatutArticle, Utilisateur } from './types'
 
 // --- Comptes
 export function seConnecter(email: string, motDePasse: string): Promise<ReponseConnexion> {
@@ -10,6 +10,23 @@ export function seConnecter(email: string, motDePasse: string): Promise<ReponseC
 
 export function lireMoi(jeton: string): Promise<Utilisateur> {
   return appelApi('/api/auth/moi', { jeton })
+}
+
+export interface NouveauCompte {
+  email: string
+  nom: string
+  motDePasse: string
+  role: Role
+}
+
+/** Admin seulement : tous les comptes, par nom. */
+export function lireComptes(jeton: string): Promise<Utilisateur[]> {
+  return appelApi('/api/auth/utilisateurs', { jeton })
+}
+
+/** Admin seulement : crée un compte (409 si l'email existe déjà, 422 si l'email ou le mot de passe ne va pas). */
+export function creerCompte(jeton: string, compte: NouveauCompte): Promise<Utilisateur> {
+  return appelApi('/api/auth/utilisateurs', { methode: 'POST', corps: compte, jeton })
 }
 
 // --- Analyses (graphiques enregistrés)
