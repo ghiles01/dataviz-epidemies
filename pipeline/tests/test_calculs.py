@@ -61,7 +61,27 @@ def test_flunet_lire(tmp_path):
     v = flunet.lire(chemin).iloc[0]
     assert v["saison"] == "2025-26"
     assert (v["h1n1"], v["h3n2"], v["b"], v["total"]) == (50, 100, 50, 350)   # 2 lignes additionnées
-    assert v["part_h3n2"] == 0.5 and v["dominant"] == "H3N2"
+    # 300 virus A dont 150 sous-typés (1/3 H1N1, 2/3 H3N2) + 50 B : H3N2 = 300 x 2/3 / 350
+    assert (v["part_h1n1"], v["part_h3n2"], v["part_b"]) == (0.286, 0.571, 0.143)
+    assert v["dominant"] == "H3N2"
+
+
+def test_flunet_b_ne_gagne_pas_contre_des_a_non_sous_types(tmp_path):
+    """Cas de 2014-15 : beaucoup de A non sous-typés. B ne doit pas l'emporter sur H3N2."""
+    chemin = tmp_path / "flunet.csv"
+    chemin.write_text(
+        "ISO_YEAR,ISO_WEEK,ORIGIN_SOURCE,AH1N12009,AH1,AH3,ANOTSUBTYPED,INF_B,INF_ALL\n"
+        "2015,5,SENTINEL,60,,140,1800,500,2500\n", encoding="utf-8")
+    v = flunet.lire(chemin).iloc[0]
+    assert v["part_b"] == 0.2 and v["part_h3n2"] == 0.56 and v["dominant"] == "H3N2"
+
+
+def test_flunet_pas_de_dominant_sans_assez_de_sous_types(tmp_path):
+    chemin = tmp_path / "flunet.csv"
+    chemin.write_text(
+        "ISO_YEAR,ISO_WEEK,ORIGIN_SOURCE,AH1N12009,AH1,AH3,ANOTSUBTYPED,INF_B,INF_ALL\n"
+        "2021,5,SENTINEL,2,,5,40,60,107\n", encoding="utf-8")
+    assert pd.isna(flunet.lire(chemin).iloc[0]["dominant"])
 
 
 def test_vaccination_lire_regions(tmp_path):

@@ -89,6 +89,10 @@ Saison = semaine ISO 35 → semaine 34 (`"2025-26"`) ; `semaine` = `AAAASS` ; `r
 (0 = semaine 35) ; `zone` = `"FR"` ou code INSEE de région ; `null` = valeur manquante.
 `complete` = saison terminée, publiée en entier (au moins 52 semaines) et avec au plus 2 semaines sans valeur :
 seules ces saisons entrent dans les classements (1988-89, avec une seule valeur vide, en fait partie).
+`partH1n1`, `partH3n2`, `partB` = parts estimées parmi tous les virus détectés (A et B), les virus A non
+sous-typés étant répartis entre H1N1 et H3N2 comme les A sous-typés de la saison (somme = 1) ; `dominant` = la
+plus grande des trois, si au moins 100 virus A sont sous-typés (sinon `null`). Comparer B, toujours typé, aux
+seuls A sous-typés donnait B dominant 8 saisons sur 17, dont 2014-15, hiver à H3N2.
 
 | Fichier | Route de l'API | Contenu |
 |---|---|---|

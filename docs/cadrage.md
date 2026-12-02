@@ -54,7 +54,7 @@ Tous les fichiers ont été téléchargés et vérifiés le 27/11/2026. Le déta
 
 - **Clé commune : la saison**, de la semaine 35 à la semaine 34 de l'année suivante. Pour la vaccination, l'année *N* du fichier correspond à la saison *N*/*N*+1.
 - **Clé géographique : le code INSEE des régions 2016**, utilisé par Sentinelles comme par Santé publique France. On garde les 13 régions métropolitaines.
-- Le pipeline calcule pour chaque saison et chaque zone : **pic, semaine du pic, cumul et durée** de l'épidémie (table `indicateur_saison`). Pour FluNet, il calcule la **part de H1N1 et de H3N2 parmi les virus sous-typés** et le **sous-type dominant**.
+- Le pipeline calcule pour chaque saison et chaque zone : **pic, semaine du pic, cumul et durée** de l'épidémie (table `indicateur_saison`). Pour FluNet, il calcule la **part estimée de H1N1, de H3N2 et de B** parmi les virus détectés (les virus A non sous-typés sont répartis comme les A sous-typés) et le **sous-type dominant**.
 - Les croisements portent sur ces tables par saison, jamais directement sur les données hebdomadaires.
 
 ### Plan de secours
@@ -63,7 +63,7 @@ Tous les fichiers ont été téléchargés et vérifiés le 27/11/2026. Le déta
 |---|---|
 | La série grippe d'après 2020 est jugée trop différente | Analyses principales sur 1984-85 → 2019-20 ; après 2020, affichage séparé avec un avertissement, ou utilisation de l'indicateur IRA (n° 25, disponible depuis 2020). |
 | Croisement régional trop bruité (10 saisons seulement) | Repli sur la série nationale 2008-09 → 2023-24 (16 saisons), en signalant le changement de méthode de 2016. |
-| Trop peu de virus sous-typés certaines saisons | Sous-type dominant calculé seulement si au moins 100 virus sont sous-typés dans la saison (exclut 2020-21). |
+| Trop peu de virus sous-typés certaines saisons | Sous-type dominant calculé seulement si au moins 100 virus A sont sous-typés dans la saison (exclut 2020-21). |
 | Efficacité américaine contestée comme proxy | Indicateur de remplacement tiré de la composition : « la souche H3N2 du vaccin a-t-elle changé par rapport à l'année précédente ? ». Les estimations européennes I-MOVE/VEBIS (Eurosurveillance) restent une piste, mais elles sont hétérogènes d'une saison à l'autre. |
 | Une source change de format ou disparaît | Fichiers bruts conservés avec leur date de téléchargement. Le site public fonctionne avec des JSON statiques, même sans API. |
 
