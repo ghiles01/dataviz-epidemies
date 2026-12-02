@@ -1,6 +1,7 @@
 /** Vue « Vaccination et force de l'hiver, région par région » (maquette 3, tâche T2) :
  *  carte des régions + nuage couverture ↔ pic de grippe, avec curseur de saison et survol lié. */
 import { useEffect, useMemo, useState } from 'react'
+import EnregistrerAnalyse from '../../analyses/EnregistrerAnalyse'
 import { lireContoursRegions, lireVaccinationRegions } from '../../api/donnees'
 import type { ContoursRegions, VaccinationRegion } from '../../api/types'
 import { dessinerCarte } from '../../charts/carteRegions'
@@ -101,6 +102,11 @@ export default function VueVaccination() {
             Sources : Santé publique France (couverture vaccinale par région), réseau Sentinelles (Inserm, Sorbonne
             Université) ; contours des régions d'après france-geojson.
           </p>
+          <EnregistrerAnalyse
+            typeGraphique="nuage_croisement"
+            config={{ indicateur, saison }}
+            titre={`Vaccination ↔ pic, ${saison}`}
+          />
         </>
       )}
     </section>

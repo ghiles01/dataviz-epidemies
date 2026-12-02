@@ -3,6 +3,7 @@
  *  Un clic sur une ligne du calendrier ouvre la saison dans le comparateur. */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import EnregistrerAnalyse from '../analyses/EnregistrerAnalyse'
 import { lireIncidence, lireIndicateursSaison, lireZones, MALADIES } from '../api/donnees'
 import type { Incidence, IndicateurSaison, Maladie, Zone } from '../api/types'
 import { dessinerCalendrier } from '../charts/calendrier'
@@ -188,6 +189,13 @@ export default function Explorer() {
             </p>
           )}
         </div>
+        {!etat && (
+          <EnregistrerAnalyse
+            typeGraphique="calendrier"
+            config={{ maladie, zone: codeZone, nomZone: zone.nom }}
+            titre={`Calendrier ${nomMaladie.toLowerCase()}, ${codeZone === 'FR' ? 'France' : zone.nom}`}
+          />
+        )}
       </section>
 
       <section id="comparateur" ref={refComparateur} className="section-vue">
@@ -280,6 +288,13 @@ export default function Explorer() {
               ))}
           </div>
         </div>
+        {!etat && (
+          <EnregistrerAnalyse
+            typeGraphique="comparateur"
+            config={{ maladie, zone: codeZone, nomZone: zone.nom, saisonA, saisonB }}
+            titre={`Hiver ${saisonA} vs ${saisonB}`}
+          />
+        )}
       </section>
 
       <VueVaccination />

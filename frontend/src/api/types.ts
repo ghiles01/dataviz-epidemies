@@ -115,7 +115,17 @@ export type ContoursRegions = FeatureCollection<Geometry, ProprietesRegion>
 
 export type StatutArticle = 'brouillon' | 'soumis' | 'publie' | 'refuse'
 
-/** Article tel que renvoyé par l'API (GET /api/articles : articles publiés). */
+/** Graphique enregistré par un analyste : le type de graphique et ses réglages (voir charts/registre.ts). */
+export interface Analyse {
+  id: number
+  titre: string
+  typeGraphique: string
+  config: Record<string, unknown>
+  auteurId: number
+  creeLe: string
+}
+
+/** Article tel que renvoyé par l'API (GET /api/articles : articles publiés ; /api/redaction/articles : rédaction). */
 export interface Article {
   id: number
   titre: string
@@ -123,6 +133,8 @@ export interface Article {
   texte: string
   statut: StatutArticle
   analyseId: number | null
+  /** Analyse liée, pour redessiner son graphique dans l'article. */
+  analyse: Analyse | null
   auteurId: number
   auteurNom: string
   commentaireAdmin: string | null

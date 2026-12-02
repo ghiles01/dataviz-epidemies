@@ -62,7 +62,8 @@ export default function App() {
           )}
         </nav>
       </header>
-      <main>
+      {/* Le tableau de bord a trois colonnes : il prend plus de largeur. */}
+      <main className={pathname === '/tableau-de-bord' ? 'large' : undefined}>
         <Routes>
           {/* Espace public */}
           <Route path="/" element={<Accueil />} />

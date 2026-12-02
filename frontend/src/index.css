@@ -163,3 +163,82 @@ main { max-width: 1100px; margin: 0 auto; padding: 24px; }
   .connexion { grid-template-columns: minmax(0, 1fr); }
   .connexion-presentation { display: none; }
 }
+
+/* --- Boutons d'action (tableau de bord, enregistrement d'une analyse) --- */
+.bouton-secondaire, .bouton-noir, .bouton-danger, .bouton-vert, .bouton-refus {
+  font: inherit; font-size: 14px; font-weight: 600; padding: 8px 14px; border-radius: 8px; cursor: pointer; border: 1px solid transparent; }
+.bouton-secondaire { background: #fff; border-color: var(--bordure); color: var(--texte-principal); }
+.bouton-noir { background: var(--texte-principal); color: #fff; }
+.bouton-danger { background: none; color: #b3261e; margin-left: auto; }
+.bouton-vert { background: var(--vert); color: #fff; }
+.bouton-refus { background: #fff; border-color: #d33c2e; color: #d33c2e; }
+:is(.bouton-secondaire, .bouton-noir, .bouton-danger, .bouton-vert, .bouton-refus):disabled { opacity: 0.5; cursor: default; }
+:is(.bouton-secondaire, .bouton-noir, .bouton-danger, .bouton-vert, .bouton-refus, .lien-action, .tdb-element):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.succes { color: #12805a; }
+
+.enregistrer-analyse { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; }
+.enregistrer-analyse input { font: inherit; padding: 7px 10px; border: 1px solid var(--bordure); border-radius: 8px; min-width: min(320px, 100%); }
+.enregistrer-analyse .note { color: var(--texte-secondaire); font-size: 13px; }
+
+/* --- Tableau de bord (maquette 5) --- */
+main.large { max-width: 1440px; }
+.tdb { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(0, 2.2fr) minmax(220px, 0.9fr); gap: 20px; align-items: start; }
+.tdb-colonne { display: grid; gap: 16px; }
+.tdb-carte { background: #fff; border: 1px solid var(--bordure); border-radius: 10px; padding: 14px 16px; }
+.tdb-carte h2 { font-size: 16px; margin: 0; }
+.tdb-carte-titre { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
+.lien-action { background: none; border: none; padding: 0; font: inherit; font-size: 14px; font-weight: 600; color: var(--accent); text-decoration: none; cursor: pointer; }
+.tdb-liste { list-style: none; margin: 0; padding: 0; }
+.tdb-liste li { display: flex; align-items: center; border-top: 1px solid var(--bordure); }
+.tdb-liste li:first-child { border-top: 0; }
+.tdb-liste li.choisi { background: #eef4fc; box-shadow: inset 3px 0 0 var(--accent); }
+.tdb-element { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 9px 6px; background: none; border: 0; font: inherit; text-align: left; cursor: pointer; color: inherit; }
+.tdb-element:disabled { cursor: default; }
+.tdb-element-article { flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; }
+.tdb-element-titre { font-weight: 600; font-size: 14px; }
+.tdb-element-detail { color: var(--texte-secondaire); font-size: 13px; margin: 0; }
+.tdb-supprimer { background: none; border: 0; color: var(--texte-secondaire); font-size: 18px; padding: 4px 8px; cursor: pointer; }
+.tdb-supprimer:hover { color: #b3261e; }
+.tdb-vide { color: var(--texte-secondaire); font-size: 14px; margin: 4px 0; }
+.tdb-aide { color: var(--texte-secondaire); font-size: 13px; margin: 6px 0 0; }
+
+.statut { flex: none; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.statut-brouillon { background: var(--surface-2); color: var(--texte-principal); }
+.statut-soumis { background: #f6c443; color: var(--texte-principal); }
+.statut-publie { background: var(--vert); color: #fff; }
+.statut-refuse { background: #d33c2e; color: #fff; }
+
+.tdb-centre h1 { margin-top: 0; }
+.tdb-editeur { display: flex; flex-direction: column; padding: 18px 20px; }
+.tdb-editeur label { color: var(--texte-secondaire); font-size: 13px; font-weight: 600; margin: 14px 0 6px; }
+.tdb-editeur > label:first-of-type { margin-top: 0; }
+.tdb-editeur input, .tdb-editeur textarea, .tdb-editeur select, .tdb-validation textarea {
+  font: inherit; padding: 9px 11px; border: 1px solid var(--bordure); border-radius: 8px; background: #fff; color: var(--texte-principal); }
+.tdb-editeur input.tdb-titre { font-size: 20px; font-weight: 600; }
+.tdb-editeur textarea { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; line-height: 1.5; resize: vertical; }
+.tdb-editeur :is(input, textarea)[readonly] { background: var(--surface-1); }
+.tdb-editeur :is(input, textarea, select):focus-visible, .tdb-validation textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.tdb-etat { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; font-size: 14px; color: var(--texte-secondaire); }
+.tdb-commentaire { background: #fdecea; border-left: 3px solid #d33c2e; padding: 10px 12px; border-radius: 6px; font-size: 14px; margin-bottom: 14px; }
+.tdb-graphique-titre { display: flex; align-items: center; gap: 12px; margin: 14px 0 6px; flex-wrap: wrap; }
+.tdb-graphique-titre label { margin: 0; }
+.tdb-graphique { border: 1px solid var(--bordure); border-radius: 8px; padding: 12px; overflow-x: auto; }
+.tdb-boutons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.tdb-editeur > .erreur, .tdb-editeur > .succes { margin: 10px 0 0; font-size: 14px; }
+
+.tdb-validation { border-color: #8e6fd8; }
+.tdb-a-valider { border-top: 1px solid var(--bordure); padding-top: 10px; margin-top: 10px; display: flex; flex-direction: column; }
+.tdb-a-valider p { margin: 0 0 8px; font-size: 14px; }
+.tdb-a-valider-titre { color: var(--texte-principal); font-weight: 600; text-align: left; }
+.tdb-validation textarea { font-size: 14px; resize: vertical; }
+.tdb-validation .tdb-boutons { margin-top: 10px; }
+.tdb-circuit ol { padding-left: 18px; margin: 10px 0 0; display: grid; gap: 10px; font-size: 14px; }
+
+@media (max-width: 1100px) {
+  .tdb { grid-template-columns: minmax(220px, 1fr) minmax(0, 2fr); }
+  .tdb > aside { grid-column: 1 / -1; }
+}
+@media (max-width: 800px) {
+  .tdb { grid-template-columns: minmax(0, 1fr); }
+  .tdb-centre { order: -1; }
+}

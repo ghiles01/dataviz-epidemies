@@ -1,5 +1,6 @@
 /** Vue « Quel virus, quel vaccin, quel hiver ? » (maquette 4, tâche T3). */
 import { useEffect, useMemo, useState } from 'react'
+import EnregistrerAnalyse from '../../analyses/EnregistrerAnalyse'
 import { lireCroisementsSaisons, lireVirusSaison } from '../../api/donnees'
 import type { LigneSaison, VirusSaison } from '../../api/types'
 import { D3Graphique } from '../../charts/D3Graphique'
@@ -44,6 +45,13 @@ export default function VueVirusVaccin() {
           </p>
         )}
       </div>
+      {saisons.length > 0 && (
+        <EnregistrerAnalyse
+          typeGraphique="virus_vaccin"
+          config={{}}
+          titre={`Sous-types ${saisons[0].saison.slice(0, 4)}-${saisons[saisons.length - 1].saison.slice(0, 2)}${saisons[saisons.length - 1].saison.slice(5)}`}
+        />
+      )}
     </section>
   )
 }
