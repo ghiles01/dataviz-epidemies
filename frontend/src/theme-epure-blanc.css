@@ -1,0 +1,34 @@
+/*
+ * Variante « fond blanc » du thème épuré (à charger après theme-epure.css).
+ * La page est blanche ; les graphiques sont posés directement dessus, sans cadre ; les cartes
+ * (vues, articles, fiches, tableau de bord) deviennent des pavés gris bleuté.
+ */
+:root {
+  --surface-1: #ffffff;
+  --surface-carte: #f3f6fa;
+  --surface-2: #eef2f7;
+}
+
+body { background: #fff; }
+.entete { background: rgb(255 255 255 / 80%); }
+
+/* Graphiques : directement sur la page, séparés par l'espace et un filet */
+.carte-graphique, .article-graphique {
+  background: transparent; padding: 8px 0 0; border-radius: 0; border-top: 1px solid var(--bordure);
+}
+.article-graphique { margin: 40px 0; }
+.tdb-graphique { background: #fff; }
+
+/* Info-bulles : blanches avec une ombre douce, pour rester lisibles sur le blanc */
+.info-bulle { box-shadow: 0 8px 30px rgb(15 40 80 / 16%), 0 0 0 1px rgb(0 0 0 / 5%); }
+
+/* Champs posés dans des pavés gris : on les passe en blanc pour qu'ils se détachent */
+.tdb-carte :is(input, textarea, select), .tdb-editeur :is(input, textarea, select) { background-color: #fff; }
+.tdb-carte :is(input, textarea, select):focus-visible { box-shadow: var(--anneau); }
+
+/* Fiches du comparateur et chiffres : pavés gris bleuté */
+.fiche { background: var(--surface-carte); }
+.chiffres-cles { border-color: var(--bordure); }
+
+/* Segments : le curseur blanc a besoin d'un rail un peu plus marqué sur fond blanc */
+.segments { background: rgb(52 84 128 / 9%); }

@@ -1,0 +1,190 @@
+/*
+ * Thème « épuré » (branche essai/interface-epuree) : interface minimaliste dans l'esprit d'Apple,
+ * avec la charte du projet (bleu #2a78d6, orange #eb6834, vert d'eau #1baf7a, police Inter, logo).
+ * Ce fichier ne fait que surcharger index.css : le retirer de main.tsx rend l'interface d'origine.
+ * Les couleurs des graphiques D3 ne changent pas.
+ *
+ * Principes : fond gris très clair, contenus posés sur des surfaces blanches sans bordure ; une seule
+ * couleur d'action (le bleu) ; boutons en pilule ; titres serrés et grands ; beaucoup d'espace.
+ */
+:root {
+  --surface-1: #f3f6fa;            /* fond de page, gris légèrement bleuté */
+  --surface-2: #e8edf4;            /* fonds secondaires (rappels, code) */
+  --surface-carte: #ffffff;        /* surfaces posées sur le fond */
+  --remplissage: rgb(52 84 128 / 10%); /* champs, contrôles segmentés (même teinte bleutée) */
+  --bordure: rgb(0 0 0 / 8%);
+  --texte-secondaire: #52514e;
+  --rayon-carte: 18px;
+  --rayon-controle: 10px;
+  --anneau: 0 0 0 4px rgb(42 120 214 / 28%);
+  font-family: 'Inter Variable', Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.47;
+  letter-spacing: -0.011em;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'cv11', 'ss01';
+}
+
+body { background: var(--surface-1); }
+h1, h2, h3 { letter-spacing: -0.022em; font-weight: 600; text-wrap: balance; }
+.accroche, .carte-article-titre { text-wrap: balance; }
+.chapeau, .article-chapeau { text-wrap: pretty; }
+h1 { font-size: 40px; line-height: 1.1; }
+h2 { font-size: 28px; line-height: 1.15; }
+a { color: var(--accent); }
+::selection { background: rgb(42 120 214 / 22%); }
+
+main { max-width: 1080px; padding: 48px 24px 24px; }
+
+/* --- En-tête : barre translucide et fine --- */
+.entete {
+  position: sticky; top: 0; z-index: 50;
+  height: 52px; box-sizing: border-box; padding: 0 max(24px, calc((100vw - 1080px) / 2));
+  background: rgb(255 255 255 / 72%);
+  backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--bordure);
+}
+.entete .marque { gap: 8px; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+.entete .marque img { width: 26px; height: 26px; }
+.entete nav { gap: 28px; align-items: center; }
+.entete nav a, .entete .lien-bouton { font-size: 14px; color: var(--texte-secondaire); text-decoration: none; transition: color 0.15s; }
+.entete nav a:hover, .entete .lien-bouton:hover { color: var(--texte-principal); }
+.entete a.active { color: var(--texte-principal); font-weight: 500; }
+.entete .compte { gap: 16px; }
+.entete .compte-nom { font-size: 14px; font-weight: 500; }
+
+.pied { max-width: 1080px; margin: 72px auto 0; padding: 20px 24px 32px; border-top: 1px solid var(--bordure); font-size: 12px; }
+
+/* --- Boutons : une couleur d'action, en pilule --- */
+.bouton-principal, .bouton-noir, .bouton-vert, .bouton-secondaire, .bouton-refus, .bouton-danger,
+.connexion-formulaire button[type='submit'] {
+  border-radius: 980px; font-weight: 500; letter-spacing: -0.01em; transition: background-color 0.15s, opacity 0.15s;
+}
+.bouton-principal, .bouton-noir { background: var(--accent); color: #fff; border: 0; padding: 10px 20px; }
+.bouton-principal { font-size: 17px; padding: 12px 24px; }
+.bouton-principal:hover, .bouton-noir:hover:not(:disabled) { background: #1f6bc5; }
+.bouton-secondaire { background: var(--remplissage); border: 0; color: var(--texte-principal); padding: 8px 16px; }
+.bouton-vert { padding: 8px 16px; }
+.bouton-refus { background: transparent; padding: 8px 16px; }
+:is(.bouton-principal, .bouton-noir, .bouton-vert, .bouton-secondaire, .bouton-refus, .bouton-danger, .lien-action, .tdb-element,
+  .carte-vue, .carte-article):focus-visible { outline: none; box-shadow: var(--anneau); }
+
+/* --- Contrôles : segments et listes déroulantes « remplis » --- */
+.controles { gap: 12px; margin: 20px 0 24px; align-items: center; }
+.segments { border: 0; border-radius: var(--rayon-controle); background: var(--remplissage); padding: 2px; gap: 2px; }
+.segments button { border: 0; border-radius: 8px; background: transparent; padding: 6px 16px; font-size: 14px; color: var(--texte-principal); }
+.segments button.actif { background: #fff; color: var(--texte-principal); font-weight: 600;
+  box-shadow: 0 3px 8px rgb(0 0 0 / 12%), 0 3px 1px rgb(0 0 0 / 4%); }
+.segments button:focus-visible { outline: none; box-shadow: var(--anneau); }
+select, .selecteur select {
+  appearance: none; -webkit-appearance: none; border: 0; border-radius: var(--rayon-controle);
+  background: var(--remplissage) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2352514e' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center;
+  padding: 7px 34px 7px 12px; font: inherit; font-size: 14px; color: var(--texte-principal);
+}
+select:focus-visible { outline: none; box-shadow: var(--anneau); }
+.curseur-saison input { accent-color: var(--accent); }
+
+/* Champs de saisie : remplis, sans bordure, anneau bleu au focus */
+.tdb-editeur :is(input, textarea, select), .tdb-validation textarea, .tdb-formulaire-compte :is(input, select),
+.enregistrer-analyse input {
+  border: 0; border-radius: var(--rayon-controle); background-color: var(--remplissage); padding: 10px 12px;
+}
+.tdb-editeur select, .tdb-formulaire-compte select { padding-right: 34px; }
+.tdb-editeur :is(input, textarea, select):focus-visible, .tdb-validation textarea:focus-visible,
+.tdb-formulaire-compte :is(input, select):focus-visible, .enregistrer-analyse input:focus-visible {
+  outline: none; background-color: #fff; box-shadow: var(--anneau);
+}
+
+/* --- Surfaces : blanches, sans bordure, grands rayons --- */
+.carte-graphique, .fiche, .tdb-carte, .carte-article, .carte-vue, .article-graphique, .chiffre {
+  background: var(--surface-carte); border: 0; border-radius: var(--rayon-carte);
+}
+.carte-graphique { padding: 24px; }
+.fiche { padding: 18px 20px; }
+.fiche-valeur { font-size: 40px; font-weight: 600; letter-spacing: -0.03em; }
+.info-bulle { border: 0; border-radius: 12px; box-shadow: 0 8px 30px rgb(0 0 0 / 14%); background: rgb(255 255 255 / 96%); }
+.note-graphique { font-size: 12px; margin-top: 12px; }
+
+/* Pages de visualisation : en-tête de section aéré */
+.section-vue { margin-top: 96px; }
+.section-vue:first-of-type, .explorer > section:first-child { margin-top: 0; }
+.chapeau { font-size: 19px; line-height: 1.42; margin-top: 4px; max-width: 760px; }
+.titre-graphique { font-size: 15px; font-weight: 600; }
+.deux-vues, .vue-avec-fiche { gap: 20px; }
+
+/* --- Accueil : grand titre centré, chiffres sans cadre --- */
+.accueil section { margin-bottom: 96px; }
+.accueil-entete { flex-direction: column; align-items: center; text-align: center; gap: 20px; margin: 24px auto 0; max-width: 760px; }
+.accueil-entete img { width: 72px; height: 72px; }
+.accueil-entete h1 { font-size: 64px; line-height: 1.05; letter-spacing: -0.035em; margin-bottom: 16px; }
+.accueil-entete .accroche { font-size: 24px; font-weight: 500; line-height: 1.25; letter-spacing: -0.02em; margin-bottom: 16px; }
+.accueil-entete .chapeau { margin: 0 auto 28px; color: var(--texte-secondaire); }
+.chiffres-cles { gap: 0; border-top: 1px solid var(--bordure); border-bottom: 1px solid var(--bordure); padding: 28px 0; }
+.chiffre { background: transparent; border-radius: 0; padding: 0 24px; border-left: 1px solid var(--bordure); gap: 6px; }
+.chiffre:first-child { border-left: 0; padding-left: 0; }
+.chiffre .valeur { font-size: 48px; font-weight: 600; letter-spacing: -0.035em; line-height: 1; }
+.chiffre .libelle { font-size: 14px; line-height: 1.35; }
+.accueil h2 { font-size: 32px; margin-bottom: 24px; }
+.cartes-vues { gap: 16px; }
+.carte-vue { padding: 24px; gap: 8px; transition: transform 0.2s; }
+.carte-vue:hover { transform: translateY(-2px); }
+.carte-vue span { font-weight: 600; }
+@media (max-width: 800px) {
+  .chiffres-cles { grid-template-columns: 1fr 1fr; row-gap: 24px; }
+  .chiffre:nth-child(odd) { border-left: 0; padding-left: 0; }
+  .accueil-entete h1 { font-size: 44px; }
+}
+
+/* --- Articles --- */
+.cartes-articles { gap: 16px; }
+.carte-article { padding: 24px 28px; gap: 8px; transition: transform 0.2s; }
+.carte-article:hover { transform: translateY(-2px); }
+.carte-article-titre { font-size: 21px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
+.article { max-width: 700px; }
+.article h1 { font-size: 48px; line-height: 1.08; letter-spacing: -0.03em; }
+.article-chapeau { font-size: 21px; line-height: 1.38; }
+.article-meta { border-bottom: 0; font-size: 14px; }
+.article-texte { font-size: 19px; line-height: 1.58; }
+.article-texte h2 { font-size: 28px; margin-top: 48px; }
+.article-graphique { margin: 40px -40px; padding: 28px; }
+.article-rappel { border-radius: 14px; background: var(--surface-2); }
+@media (max-width: 800px) { .article-graphique { margin: 32px 0; padding: 16px; } .article h1 { font-size: 34px; } }
+
+/* --- Tableau de bord --- */
+main.large { max-width: 1280px; }
+.tdb { gap: 24px; }
+.tdb-carte { padding: 20px; }
+.tdb-carte h2 { font-size: 17px; }
+.tdb-liste li { border-top: 1px solid var(--bordure); }
+.tdb-liste li.choisi { background: rgb(42 120 214 / 8%); box-shadow: none; border-radius: 10px; }
+.tdb-element { padding: 10px 8px; }
+.tdb-editeur { padding: 28px; }
+.tdb-editeur label { font-weight: 500; }
+.tdb-editeur input.tdb-titre { font-size: 24px; letter-spacing: -0.02em; }
+.tdb-graphique { border: 0; background: var(--surface-1); border-radius: 14px; }
+.tdb-validation { box-shadow: inset 0 0 0 1px rgb(91 60 184 / 25%); }
+.statut, .role { font-weight: 500; padding: 3px 10px; }
+.statut-soumis { background: #fdf0c8; color: #6b4e00; }
+.statut-publie { background: rgb(27 175 122 / 14%); color: #0d7a52; }
+.statut-refuse { background: rgb(211 60 46 / 12%); color: #a8281c; }
+.statut-brouillon { background: var(--remplissage); }
+
+/* --- Connexion : on garde le panneau en dégradé de la maquette 6, formulaire épuré --- */
+.connexion-formulaire h1 { font-size: 32px; letter-spacing: -0.025em; }
+.connexion-formulaire label { font-weight: 500; }
+.connexion-formulaire input { border: 0; border-radius: 12px; background: var(--remplissage); padding: 12px 14px; }
+.connexion-formulaire input:focus { outline: none; background: #fff; box-shadow: var(--anneau); }
+.connexion-formulaire button[type='submit'] { padding: 13px; font-size: 17px; }
+.connexion-accroche { font-size: 34px; letter-spacing: -0.03em; font-weight: 600; }
+
+@media (max-width: 640px) {
+  .entete { height: auto; padding: 10px 16px; }
+  .entete nav { gap: 6px 18px; }
+  main { padding: 32px 16px 16px; }
+  h1 { font-size: 32px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carte-vue, .carte-article { transition: none; }
+  .carte-vue:hover, .carte-article:hover { transform: none; }
+}
