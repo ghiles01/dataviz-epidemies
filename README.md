@@ -30,6 +30,23 @@ Page **Explorer** (`#/explorer`) :
 | Vaccination par région | Les régions moins vaccinées ont-elles des hivers plus forts ? | fait |
 | Virus et vaccin | Les hivers dominés par H3N2 ou mal couverts par le vaccin sont-ils plus forts ? | fait |
 
+Page **Articles** (`#/articles`) : les conclusions publiées, chacune avec son graphique interactif
+(`#/articles/:id`) ; les trois dernières apparaissent aussi sur l'Accueil.
+
+## L'espace des comptes
+
+Réservé aux analystes et aux admins ; il a besoin de l'API (pas de compte sur le site sans backend).
+
+| Page | Rôle | État |
+|---|---|---|
+| Connexion (`#/connexion`) | E-mail et mot de passe ; les comptes sont créés par un admin | fait |
+| Explorer, une fois connecté | Bouton « Enregistrer comme analyse » sous chaque vue | fait |
+| Tableau de bord (`#/tableau-de-bord`) | Mes analyses, rédaction d'un article avec son graphique, validation par un admin | fait |
+| Articles publiés (`#/articles`) | Ce que l'admin a publié, visible par tous | fait |
+
+Fiches : [page Connexion](docs/guides/03_page-connexion.md) · [tableau de bord](docs/guides/04_tableau-de-bord.md) ·
+[articles](docs/guides/05_articles.md)
+
 ## Architecture
 
 ```
