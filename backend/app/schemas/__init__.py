@@ -79,6 +79,8 @@ class ArticleLu(Modele):
     statut: Statut
     analyse_id: int | None
     analyse: AnalyseLue | None
+    #: Graphique principal puis graphiques insérés dans le texte avec « [graphique:N] ».
+    analyses: list[AnalyseLue] = []
     auteur_id: int
     auteur_nom: str
     commentaire_admin: str | None
@@ -88,5 +90,8 @@ class ArticleLu(Modele):
 
     @classmethod
     def depuis(cls, article) -> "ArticleLu":
-        return cls.model_validate({**{c: getattr(article, c) for c in cls.model_fields if c != "auteur_nom"},
-                                   "auteur_nom": article.auteur.nom})
+        from app.services.articles import analyses_de
+
+        calcules = {"auteur_nom", "analyses"}
+        return cls.model_validate({**{c: getattr(article, c) for c in cls.model_fields if c not in calcules},
+                                   "auteur_nom": article.auteur.nom, "analyses": analyses_de(article)})

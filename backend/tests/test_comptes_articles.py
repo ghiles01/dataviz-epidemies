@@ -83,3 +83,38 @@ def test_article_dun_autre(client, session):
     art = client.post("/api/redaction/articles", json={"titre": "Admin"}, headers=admin).json()
     assert client.get(f"/api/redaction/articles/{art['id']}", headers=ana).status_code == 403
     assert client.get("/api/redaction/articles", headers=ana).json() == []
+
+
+def test_article_avec_plusieurs_graphiques(client, session):
+    """[graphique:N] insère d'autres analyses de l'auteur ; celles d'un autre compte sont refusées."""
+    creer_comptes(session)
+    ana, admin = entete(client, "ana@exemple.fr", "motdepasse-ana"), entete(client, "admin@exemple.fr", "motdepasse-admin")
+    def analyse(entetes, titre, type_graphique):
+        return client.post("/api/analyses", headers=entetes, json={"titre": titre, "typeGraphique": type_graphique,
+                                                                     "config": {}}).json()["id"]
+    principale, seconde = analyse(ana, "Calendrier", "calendrier"), analyse(ana, "Comparateur", "comparateur")
+    autre_compte = analyse(admin, "Celle de l'admin", "virus_vaccin")
+
+    texte = f"Intro\n\n[graphique]\n\nSuite\n\n[graphique:{seconde}]\n\n[Graphique: {seconde}]\n\nFin"
+    art = client.post("/api/redaction/articles", headers=ana,
+                      json={"titre": "Deux graphiques", "texte": texte, "analyseId": principale}).json()
+    assert [a["id"] for a in art["analyses"]] == [principale, seconde]        # ordre du texte, sans doublon
+    assert art["analyse"]["id"] == principale
+
+    refus = client.post("/api/redaction/articles", headers=ana,
+                        json={"titre": "Emprunt", "texte": f"[graphique:{autre_compte}]"})
+    assert refus.status_code == 422 and str(autre_compte) in refus.json()["detail"]
+    url = f"/api/redaction/articles/{art['id']}"
+    assert client.patch(url, headers=ana, json={"texte": "[graphique:9999]"}).status_code == 422
+
+    client.post(f"{url}/soumettre", headers=ana)
+    client.post(f"{url}/publier", headers=admin)
+    public = client.get(f"/api/articles/{art['id']}").json()
+    assert [a["titre"] for a in public["analyses"]] == ["Calendrier", "Comparateur"]
+    assert [a["id"] for a in client.get("/api/articles").json()[0]["analyses"]] == [principale, seconde]
+
+
+def test_article_sans_graphique():
+    from app.services.articles import ids_inseres
+    assert ids_inseres("Le [graphique:3] au milieu d'une phrase ne compte pas") == []
+    assert ids_inseres("a\n  [graphique: 7]  \nb\n[graphique:7]\n[graphique:2]") == [7, 2]

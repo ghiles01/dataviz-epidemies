@@ -141,6 +141,15 @@ select:focus-visible { outline: none; box-shadow: var(--anneau); }
 .carte-article:hover { transform: translateY(-2px); }
 .carte-article-titre { font-size: 21px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
 .article { max-width: 700px; }
+.article-deux-colonnes { max-width: none; }
+.article-deux-colonnes .article-texte { font-size: 18px; }
+.article-panneau .article-graphique { margin: 0; padding: 20px; }
+.onglets { border-bottom-color: var(--bordure); }
+.recherche { border: 0; border-radius: 980px; background: var(--remplissage); padding: 9px 16px; }
+.recherche:focus-visible { outline: none; background-color: #fff; box-shadow: var(--anneau); }
+.article-une-titre { font-weight: 600; letter-spacing: -0.03em; font-size: 40px; text-wrap: balance; }
+.renvoi-graphique { border: 0; background: var(--surface-carte); border-radius: 14px; }
+.renvoi-graphique.actif { background: rgb(42 120 214 / 10%); }
 .article h1 { font-size: 48px; line-height: 1.08; letter-spacing: -0.03em; }
 .article-chapeau { font-size: 21px; line-height: 1.38; }
 .article-meta { border-bottom: 0; font-size: 14px; }

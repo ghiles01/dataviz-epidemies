@@ -82,8 +82,10 @@ Le composant `GraphiqueAnalyse` (`frontend/src/analyses/GraphiqueAnalyse.tsx`) s
 graphique dans le tableau de bord et dans l'article publié : le lecteur voit exactement le graphique de
 l'analyste, interactif, pas une image.
 
-Dans le texte d'un article (Markdown), une ligne `[graphique]` place le graphique à cet endroit ; sans cette
-ligne, il vient après le texte (`frontend/src/articles/decouperTexte.ts`).
+Dans le texte d'un article (Markdown), une ligne `[graphique]` place le graphique principal et une ligne
+`[graphique:N]` une autre analyse de l'auteur (l'API renvoie la liste `analyses` avec l'article). Sur grand
+écran, les graphiques s'affichent à droite du texte, un onglet par graphique
+(`frontend/src/articles/segments.ts`, `frontend/src/pages/ArticleDetail.tsx`).
 
 La rédaction et la validation se font dans le tableau de bord (`#/tableau-de-bord`) ; l'ancienne adresse
 `#/redaction` y renvoie. Détails : [guides/04_tableau-de-bord.md](guides/04_tableau-de-bord.md) et
