@@ -8,7 +8,7 @@
  * - à droite, pour un admin, les articles soumis à valider (publier, ou refuser avec un commentaire).
  * Circuit d'un article : brouillon → soumis → publié ou refusé (un article refusé modifié redevient brouillon).
  */
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import GraphiqueAnalyse from '../analyses/GraphiqueAnalyse'
 import {
@@ -126,6 +126,26 @@ export default function TableauDeBord() {
     setBrouillon((b) => ({ ...b, [cle]: valeur }))
   }
 
+  // Insère « [graphique:N] » sur sa propre ligne, à l'endroit du curseur (ou à la fin du texte).
+  const zoneTexte = useRef<HTMLTextAreaElement>(null)
+  function insererDansTexte(analyse: Analyse) {
+    const champ = zoneTexte.current
+    const texte = brouillon.texte
+    const position = champ && document.activeElement === champ ? champ.selectionStart : texte.length
+    const avant = texte.slice(0, position).replace(/[ \t]*$/, '')
+    const apres = texte.slice(position).replace(/^[ \t]*/, '')
+    const ligne = `[graphique:${analyse.id}]`
+    const debut = avant === '' || avant.endsWith('\n\n') ? '' : avant.endsWith('\n') ? '\n' : '\n\n'
+    const fin = apres.startsWith('\n\n') ? '' : apres.startsWith('\n') ? '\n' : '\n\n'
+    changer('texte', `${avant}${debut}${ligne}${fin}${apres}`)
+    if (brouillon.analyseId === null) changer('analyseId', analyse.id)
+    requestAnimationFrame(() => {
+      const curseur = avant.length + debut.length + ligne.length + fin.length
+      champ?.focus()
+      champ?.setSelectionRange(curseur, curseur)
+    })
+  }
+
   function ouvrir(article: Article | null) {
     setBrouillon(article ? depuisArticle(article) : VIDE)
     setRetour(null)
@@ -237,12 +257,23 @@ export default function TableauDeBord() {
                   type="button"
                   className="tdb-element"
                   disabled={!modifiable}
-                  title={modifiable ? 'Insérer dans l’article' : undefined}
+                  title={modifiable ? 'Choisir comme graphique principal de l’article' : undefined}
                   onClick={() => changer('analyseId', a.id)}
                 >
                   <span className="tdb-element-titre">{a.titre}</span>
                   <span className="tdb-element-detail">{decrireAnalyse(a.typeGraphique, a.config)}</span>
                 </button>
+                {modifiable && (
+                  <button
+                    type="button"
+                    className="tdb-inserer"
+                    title="Insérer ce graphique dans le texte, à l’endroit du curseur"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => insererDansTexte(a)}
+                  >
+                    + texte
+                  </button>
+                )}
                 <button
                   type="button"
                   className="tdb-supprimer"
@@ -320,6 +351,7 @@ export default function TableauDeBord() {
 
           <label htmlFor="article-texte">Texte (Markdown)</label>
           <textarea
+            ref={zoneTexte}
             id="article-texte"
             rows={12}
             value={brouillon.texte}
@@ -328,12 +360,13 @@ export default function TableauDeBord() {
             onChange={(e) => changer('texte', e.target.value)}
           />
           <p className="tdb-aide">
-            Titres avec ##, listes avec -, **gras**. Une ligne <code>[graphique]</code> place le graphique inséré à cet
-            endroit (sinon il s'affiche après le texte).
+            Titres avec ##, listes avec -, **gras**. Une ligne <code>[graphique]</code> place le graphique principal ;
+            une ligne <code>[graphique:N]</code> place une autre de vos analyses (bouton « + texte » à gauche). Sur le
+            site, les graphiques s'affichent à droite du texte, un onglet par graphique.
           </p>
 
           <div className="tdb-graphique-titre">
-            <label htmlFor="article-analyse">Graphique inséré</label>
+            <label htmlFor="article-analyse">Graphique principal</label>
             <select
               id="article-analyse"
               value={brouillon.analyseId ?? ''}

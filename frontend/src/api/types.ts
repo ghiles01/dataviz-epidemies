@@ -133,8 +133,10 @@ export interface Article {
   texte: string
   statut: StatutArticle
   analyseId: number | null
-  /** Analyse liée, pour redessiner son graphique dans l'article. */
+  /** Analyse liée (graphique principal), pour redessiner son graphique dans l'article. */
   analyse: Analyse | null
+  /** Graphique principal puis graphiques insérés dans le texte avec « [graphique:N] » (absent avec une API ancienne). */
+  analyses?: Analyse[]
   auteurId: number
   auteurNom: string
   commentaireAdmin: string | null

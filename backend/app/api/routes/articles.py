@@ -14,6 +14,7 @@ from app.api.dependances import admin_courant, utilisateur_courant
 from app.db.modeles import Analyse, Article, Utilisateur
 from app.db.session import obtenir_session
 from app.schemas import ArticleCree, ArticleLu, ArticleModifie, Refus
+from app.services.articles import analyses_inconnues
 
 routeur = APIRouter(prefix="/api/articles", tags=["articles (public)"])
 routeur_redaction = APIRouter(prefix="/api/redaction/articles", tags=["articles (rédaction)"])
@@ -54,6 +55,14 @@ def verifier_analyse(session: Session, analyse_id: int | None, utilisateur: Util
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Analyse introuvable")
 
 
+def verifier_texte(session: Session, texte: str | None, utilisateur: Utilisateur) -> None:
+    """Les lignes « [graphique:N] » doivent désigner des analyses de l'auteur."""
+    inconnues = analyses_inconnues(session, texte or "", utilisateur.id, utilisateur.role == "admin")
+    if inconnues:
+        liste = ", ".join(f"n° {n}" for n in inconnues)
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, f"Graphique inséré introuvable : analyse {liste}")
+
+
 def exiger_statut(article: Article, *statuts: str) -> None:
     if article.statut not in statuts:
         raise HTTPException(status.HTTP_409_CONFLICT,
@@ -76,6 +85,7 @@ def mes_articles(statut: str | None = None, utilisateur: Utilisateur = Depends(u
 def creer(donnees: ArticleCree, utilisateur: Utilisateur = Depends(utilisateur_courant),
           session: Session = Depends(obtenir_session)):
     verifier_analyse(session, donnees.analyse_id, utilisateur)
+    verifier_texte(session, donnees.texte, utilisateur)
     article = Article(**donnees.model_dump(), auteur_id=utilisateur.id, statut="brouillon")
     session.add(article)
     session.commit()
@@ -97,6 +107,8 @@ def modifier(article_id: int, donnees: ArticleModifie, utilisateur: Utilisateur 
     changements = donnees.model_dump(exclude_unset=True)
     if "analyse_id" in changements:
         verifier_analyse(session, changements["analyse_id"], utilisateur)
+    if "texte" in changements:
+        verifier_texte(session, changements["texte"], utilisateur)
     for cle, valeur in changements.items():
         setattr(article, cle, valeur)
     article.statut = "brouillon"

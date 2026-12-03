@@ -32,3 +32,6 @@ body { background: #fff; }
 
 /* Segments : le curseur blanc a besoin d'un rail un peu plus marqué sur fond blanc */
 .segments { background: rgb(52 84 128 / 9%); }
+
+/* Graphiques d'un article : dans le panneau de droite, sans cadre non plus */
+.article-panneau .article-graphique { padding: 8px 0 0; }

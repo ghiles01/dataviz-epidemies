@@ -17,11 +17,28 @@ pas ou n'est pas publié : « Cet article n'existe pas ou n'est pas publié. »)
 
 - Le texte est en Markdown, mis en forme par `react-markdown` : titres, listes, gras, liens. Le HTML écrit
   dans le texte n'est pas interprété, il s'affiche tel quel, comme du texte.
-- La première ligne `[graphique]` (ou `[graphique: …]`) marque la place du graphique ; sans elle, il vient
-  après le texte. Les lignes `[graphique]` suivantes sont retirées (un seul graphique par article).
-- Le graphique est redessiné en D3 à partir de l'analyse liée, grâce au registre
-  (`frontend/src/charts/registre.ts`) : c'est le même graphique interactif que dans Explorer, avec sa légende
-  « titre · description. Graphique interactif : survolez-le pour lire les valeurs. »
+- Un article a un **graphique principal** (choisi sous le texte) et peut en **insérer d'autres** : une ligne
+  `[graphique]` (ou `[graphique: un nom]`) place le graphique principal, une ligne `[graphique:12]` place
+  l'analyse n° 12. Dans le tableau de bord, le bouton « + texte » à côté d'une analyse insère cette ligne au
+  curseur. L'API n'accepte que les analyses de l'auteur (sinon 422) et renvoie la liste `analyses`
+  (principal puis insérés, dans l'ordre du texte) avec chaque article (`backend/app/services/articles.py`).
+- **Écran large (≥ 1000 px)** : le texte à gauche, les graphiques à droite dans un panneau qui reste visible,
+  un onglet par graphique. Chaque ligne `[graphique…]` devient un renvoi numéroté : le cliquer, ou l'atteindre
+  en lisant, affiche le graphique correspondant. **Écran étroit** : une colonne, chaque graphique à sa place
+  dans le texte ; ceux qui ne sont placés nulle part viennent après le texte.
+- Les graphiques sont redessinés en D3 à partir des analyses, grâce au registre
+  (`frontend/src/charts/registre.ts`) : ce sont les mêmes graphiques interactifs que dans Explorer.
+- Découpage du texte, thème et temps de lecture : `frontend/src/articles/segments.ts`.
+
+## Page Articles
+
+- L'article le plus récent est **à la une**, avec un aperçu de son graphique principal ; les autres suivent
+  en cartes, avec l'icône et le nom de leur thème.
+- Le **thème** est déduit du graphique principal : la maladie pour un calendrier ou un comparateur,
+  « Vaccination » pour un nuage, « Virus et vaccin » pour la vue virus. Les onglets ne montrent que les
+  thèmes qui ont au moins un article.
+- La **recherche** porte sur le titre, le chapeau et le texte, sans tenir compte des accents ni des
+  majuscules.
 
 ## Chargement à la demande
 
