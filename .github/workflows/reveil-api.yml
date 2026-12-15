@@ -1,0 +1,16 @@
+# Réveille l'API (Render, offre gratuite : elle s'endort après 15 min sans visite et met ~50 s à repartir).
+# Lancement à la main avant une démonstration (Actions > Réveil de l'API > Run workflow),
+# et automatiquement toutes les 10 min le matin de la soutenance (15 janvier, 7 h - 13 h, heure de Paris).
+name: Réveil de l'API
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '*/10 6-11 15 1 *'
+
+jobs:
+  reveil:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Appel de la route de santé
+        run: curl -fsS --retry 5 --retry-delay 15 --max-time 90 https://dataviz-epidemies-api.onrender.com/api/sante

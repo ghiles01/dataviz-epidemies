@@ -1,6 +1,7 @@
 /** Vue « Vaccination et force de l'hiver, région par région » (maquette 3, tâche T2) :
  *  carte des régions + nuage couverture ↔ pic de grippe, avec curseur de saison et survol lié. */
 import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import EnregistrerAnalyse from '../../analyses/EnregistrerAnalyse'
 import { lireContoursRegions, lireVaccinationRegions } from '../../api/donnees'
 import type { ContoursRegions, VaccinationRegion } from '../../api/types'
@@ -8,13 +9,21 @@ import { dessinerCarte } from '../../charts/carteRegions'
 import { D3Graphique } from '../../charts/D3Graphique'
 import { INDICATEURS_COUVERTURE, type IndicateurCouverture, dessinerNuage } from '../../charts/nuageCroisement'
 import { creerLienSurvol } from '../../charts/survolLie'
+import ARetenir from './ARetenir'
+import CopierLien from './CopierLien'
+import { resumeVaccination } from './resumes'
 
 export default function VueVaccination() {
   const [lignes, setLignes] = useState<VaccinationRegion[] | null>(null)
   const [contours, setContours] = useState<ContoursRegions | null>(null)
   const [erreur, setErreur] = useState<string | null>(null)
-  const [indicateur, setIndicateur] = useState<IndicateurCouverture>('couv65plus')
-  const [choixSaison, setChoixSaison] = useState<string | null>(null)
+  // Réglages repris du lien (#/explorer?vue=vaccination&saison=2022-23&pop=couv65plus).
+  const [parametres] = useSearchParams()
+  const [indicateur, setIndicateur] = useState<IndicateurCouverture>(() => {
+    const p = parametres.get('pop')
+    return p && p in INDICATEURS_COUVERTURE ? (p as IndicateurCouverture) : 'couv65plus'
+  })
+  const [choixSaison, setChoixSaison] = useState<string | null>(() => parametres.get('saison'))
   // Un seul lien de survol pour la carte et le nuage, gardé d'un rendu à l'autre.
   const lien = useMemo(() => creerLienSurvol(), [])
 
@@ -34,6 +43,7 @@ export default function VueVaccination() {
     [contours],
   )
   const libelle = INDICATEURS_COUVERTURE[indicateur]
+  const resume = useMemo(() => (lignes ? resumeVaccination(lignes, indicateur) : null), [lignes, indicateur])
 
   return (
     <section id="vaccination" className="section-vue">
@@ -42,6 +52,7 @@ export default function VueVaccination() {
         Couverture vaccinale contre la grippe (Santé publique France) et pic de grippe de la même saison (réseau
         Sentinelles). Les régions moins vaccinées ont-elles des hivers plus forts ?
       </p>
+      {resume && <ARetenir>{resume}</ARetenir>}
 
       {erreur && <p className="erreur">Impossible de charger les données : {erreur}</p>}
       {!erreur && (!lignes || !contours) && <p className="chargement">Chargement des données…</p>}
@@ -71,6 +82,7 @@ export default function VueVaccination() {
                 ))}
               </select>
             </label>
+            <CopierLien vue="vaccination" reglages={{ saison, pop: indicateur }} />
           </div>
 
           <div className="deux-vues">

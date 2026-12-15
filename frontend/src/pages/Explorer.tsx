@@ -18,6 +18,9 @@ import {
 } from '../charts/comparateurSaisons'
 import { D3Graphique } from '../charts/D3Graphique'
 import { formatEntier } from '../charts/format'
+import ARetenir from './explorer/ARetenir'
+import CopierLien from './explorer/CopierLien'
+import { resumeCalendrier, resumeComparateur } from './explorer/resumes'
 import VueVaccination from './explorer/VueVaccination'
 import VueVirusVaccin from './explorer/VueVirusVaccin'
 
@@ -66,19 +69,23 @@ function ChoixMaladieZone({ maladie, codeZone, zones, surMaladie, surZone }: Cho
 }
 
 export default function Explorer() {
-  const [maladie, setMaladie] = useState<Maladie>('grippe')
-  const [codeZone, setCodeZone] = useState('FR')
+  // Lien direct vers une vue et ses réglages depuis l'accueil ou un lien copié :
+  // #/explorer?vue=comparateur&maladie=grippe&zone=FR&a=2014-15&b=2025-26
+  const [parametres] = useSearchParams()
+  const vueDemandee = parametres.get('vue')
+  const [maladie, setMaladie] = useState<Maladie>(() => {
+    const m = parametres.get('maladie')
+    return MALADIES.some((x) => x.code === m) ? (m as Maladie) : 'grippe'
+  })
+  const [codeZone, setCodeZone] = useState(() => parametres.get('zone') ?? 'FR')
   const [zones, setZones] = useState<Zone[]>([ZONE_PAR_DEFAUT])
   const [incidence, setIncidence] = useState<Incidence | null>(null)
   const [indicateurs, setIndicateurs] = useState<IndicateurSaison[]>([])
   const [erreur, setErreur] = useState<{ maladie: Maladie; message: string } | null>(null)
   // Saisons choisies par l'utilisateur (null = choix par défaut : saison la plus récente et la précédente).
-  const [choixA, setChoixA] = useState<string | null>(null)
-  const [choixB, setChoixB] = useState<string | null>(null)
+  const [choixA, setChoixA] = useState<string | null>(() => parametres.get('a'))
+  const [choixB, setChoixB] = useState<string | null>(() => parametres.get('b'))
   const refComparateur = useRef<HTMLElement>(null)
-  // Lien direct vers une vue depuis l'accueil : #/explorer?vue=vaccination
-  const [parametres] = useSearchParams()
-  const vueDemandee = parametres.get('vue')
 
   useEffect(() => {
     lireZones()
@@ -152,6 +159,8 @@ export default function Explorer() {
   ) : points.length === 0 ? (
     <p className="chargement">Pas de donnée pour cette zone.</p>
   ) : null
+  const resumeCal = useMemo(() => resumeCalendrier(indicateurs, maladie, codeZone), [indicateurs, maladie, codeZone])
+  const resumeComp = !etat ? resumeComparateur(fiches) : null
   const nomMaladie = MALADIES.find((m) => m.code === maladie)?.nom ?? maladie
   const rupture = maladie === 'grippe' && (saisonA >= '2019-20' || saisonB >= '2019-20')
 
@@ -163,7 +172,11 @@ export default function Explorer() {
           Chaque ligne est un hiver, chaque case une semaine. Plus la case est foncée, plus il y a de malades. Cliquer
           sur une ligne l'ouvre dans le comparateur.
         </p>
-        <div className="controles">{choix}</div>
+        {resumeCal && <ARetenir>{resumeCal}</ARetenir>}
+        <div className="controles">
+          {choix}
+          <CopierLien vue="calendrier" reglages={{ maladie, zone: codeZone }} />
+        </div>
         <div className="carte-graphique">
           {etat}
           {!etat && (
@@ -205,6 +218,7 @@ export default function Explorer() {
           {PREMIERE_SAISON_GRISE} restent en gris pour situer les deux saisons choisies ; cliquer sur une courbe grise
           pour la comparer.
         </p>
+        {resumeComp && <ARetenir>{resumeComp}</ARetenir>}
         <div className="controles">
           <label className="selecteur">
             <span className="visuellement-cache">Saison A</span>
@@ -227,6 +241,7 @@ export default function Explorer() {
             </select>
           </label>
           {choix}
+          <CopierLien vue="comparateur" reglages={{ maladie, zone: codeZone, a: saisonA, b: saisonB }} />
         </div>
 
         <div className="vue-avec-fiche">

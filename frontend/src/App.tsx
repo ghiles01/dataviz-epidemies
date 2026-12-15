@@ -6,6 +6,7 @@ import Accueil from './pages/Accueil'
 import Articles from './pages/Articles'
 import Connexion from './pages/Connexion'
 import Explorer from './pages/Explorer'
+import Projet from './pages/Projet'
 import Redaction from './pages/Redaction'
 import TableauDeBord from './pages/TableauDeBord'
 
@@ -14,7 +15,7 @@ const ArticleDetail = lazy(() => import('./pages/ArticleDetail'))
 
 export default function App() {
   // Chaque nouvelle page s'ouvre en haut (sinon le navigateur garde la position de la page précédente).
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [pathname])
@@ -51,6 +52,7 @@ export default function App() {
           </NavLink>
           <NavLink to="/explorer">Explorer</NavLink>
           <NavLink to="/articles">Articles</NavLink>
+          <NavLink to="/projet">Le projet</NavLink>
           <NavLink to="/tableau-de-bord">Tableau de bord</NavLink>
           {utilisateur ? (
             <span className="compte">
@@ -69,8 +71,10 @@ export default function App() {
         <Routes>
           {/* Espace public */}
           <Route path="/" element={<Accueil />} />
-          <Route path="/explorer" element={<Explorer />} />
+          {/* key : un lien vers l'Explorer avec d'autres réglages recharge les vues avec ces réglages. */}
+          <Route path="/explorer" element={<Explorer key={search} />} />
           <Route path="/articles" element={<Articles />} />
+          <Route path="/projet" element={<Projet />} />
           <Route
             path="/articles/:id"
             element={
