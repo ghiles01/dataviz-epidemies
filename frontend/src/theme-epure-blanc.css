@@ -35,3 +35,73 @@ body { background: #fff; }
 
 /* Graphiques d'un article : dans le panneau de droite, sans cadre non plus */
 .article-panneau .article-graphique { padding: 8px 0 0; }
+
+/* ---------- Soutenance : accueil court, « À retenir », liens de vue, page « Le projet » ---------- */
+
+/* Accueil : un seul écran */
+.accueil-simple section { margin-bottom: 40px; }
+.accueil-simple h2 { font-size: 24px; margin-bottom: 8px; }
+.accueil-simple .accueil-entete { margin-top: 0; gap: 12px; }
+.accueil-simple .accueil-entete img { display: none; } /* le logo est déjà dans l'en-tête */
+.accueil-simple .accueil-entete h1 { font-size: 52px; margin-bottom: 0; }
+.accueil-simple .accueil-entete .accroche { margin-bottom: 8px; }
+.accueil-boutons { display: flex; gap: 12px; justify-content: center; align-items: center; flex-wrap: wrap; }
+.accueil-boutons a { margin: 0; }
+.bouton-grand { font-size: 17px; padding: 12px 24px; text-decoration: none; display: inline-block; border-radius: 980px; }
+.accueil-simple .chiffre { text-decoration: none; color: var(--texte-principal); transition: box-shadow 0.15s; }
+.accueil-simple .chiffre:hover { box-shadow: inset 0 0 0 1px var(--accent); }
+.accueil-simple .chiffre:focus-visible { outline: none; box-shadow: var(--anneau); }
+.accueil-simple .chiffre .valeur { font-size: 40px; letter-spacing: -0.02em; }
+.accueil-simple .chiffre sup { font-size: 0.5em; }
+
+.pistes { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--bordure); }
+.pistes li { border-bottom: 1px solid var(--bordure); }
+.pistes a { display: grid; grid-template-columns: 220px 1fr; gap: 16px; padding: 16px 4px; color: var(--texte-principal); text-decoration: none; }
+.pistes a:hover strong { color: var(--accent); }
+.pistes a:focus-visible { outline: none; box-shadow: var(--anneau); border-radius: 8px; }
+.pistes strong { font-size: 19px; }
+.pistes span { color: var(--texte-secondaire); font-size: 17px; }
+@media (max-width: 640px) {
+  .pistes a { grid-template-columns: 1fr; gap: 4px; }
+  .accueil-simple .accueil-entete h1 { font-size: 36px; }
+}
+
+/* « À retenir » sous le titre de chaque vue */
+.a-retenir {
+  display: flex; flex-direction: column; gap: 4px; max-width: 760px;
+  margin: 16px 0 8px; padding: 14px 18px; border-radius: 14px;
+  background: var(--surface-carte); font-size: 17px; line-height: 1.45; text-wrap: pretty;
+}
+.a-retenir strong { color: var(--accent); font-size: 14px; }
+
+/* Copier le lien d'une vue */
+.copier-lien { display: inline-flex; gap: 8px; align-items: center; margin-left: auto; }
+.copier-lien input { width: 260px; font-size: 13px; }
+
+/* Page « Le projet » */
+.projet section { margin: 56px 0; }
+.projet h2 { margin-bottom: 16px; }
+.liste-taches { padding-left: 1.2em; }
+.liste-taches li { margin-bottom: 10px; font-size: 17px; }
+.taches-vues { display: block; color: var(--texte-secondaire); font-size: 14px; }
+.choix-graphiques { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.choix-graphique {
+  display: flex; flex-direction: column; gap: 8px; padding: 18px; border-radius: var(--rayon-carte);
+  background: var(--surface-carte); color: var(--texte-principal); text-decoration: none;
+}
+.choix-graphique:hover strong { color: var(--accent); }
+.choix-graphique:focus-visible { outline: none; box-shadow: var(--anneau); }
+.choix-graphique small { color: var(--texte-secondaire); }
+.chaine { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 24px; align-items: stretch; }
+.chaine li {
+  flex: 1 1 150px; display: flex; flex-direction: column; gap: 4px; padding: 14px;
+  border-radius: 14px; background: var(--surface-carte); position: relative;
+}
+.chaine li span { color: var(--texte-secondaire); font-size: 14px; }
+.chaine li:not(:last-child)::after {
+  content: '→'; position: absolute; right: -12px; top: 50%; transform: translate(50%, -50%);
+  color: var(--accent); font-size: 18px; line-height: 1;
+}
+
+/* Les liens directs vers une vue s'arrêtent sous l'en-tête fixe, pas derrière */
+.section-vue, .ancre-vue { scroll-margin-top: 72px; }

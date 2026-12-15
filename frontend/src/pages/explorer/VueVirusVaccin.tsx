@@ -5,6 +5,7 @@ import { lireCroisementsSaisons, lireVirusSaison } from '../../api/donnees'
 import type { LigneSaison, VirusSaison } from '../../api/types'
 import { D3Graphique } from '../../charts/D3Graphique'
 import { dessinerVirusVaccin, preparerVirusVaccin } from '../../charts/virusVaccin'
+import ARetenir from './ARetenir'
 
 export default function VueVirusVaccin() {
   const [donnees, setDonnees] = useState<{ lignes: LigneSaison[]; virus: VirusSaison[] } | null>(null)
@@ -26,6 +27,11 @@ export default function VueVirusVaccin() {
         {saisons.length > 0 && ` (${saisons[0].saison} → ${saisons[saisons.length - 1].saison})`}, chacun avec sa propre
         échelle. Les hivers dominés par H3N2, ou ceux où le vaccin correspondait mal au virus, sont-ils plus forts ?
       </p>
+      <ARetenir>
+        Les deux hivers les plus forts depuis 2008-09 (2008-09 et 2014-15) sont dominés par H3N2, et en 2014-15 le
+        vaccin n'était efficace qu'à 19 %. Mais sur l'ensemble des saisons, la part de H3N2 n'explique pas à elle seule
+        la force d'un hiver.
+      </ARetenir>
       <div className="carte-graphique">
         {erreur && <p className="erreur">Impossible de charger les données : {erreur}</p>}
         {!erreur && !donnees && <p className="chargement">Chargement des données…</p>}

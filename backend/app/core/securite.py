@@ -24,5 +24,4 @@ def creer_jeton(utilisateur_id: int, role: str) -> str:
 
 
 def lire_jeton(jeton: str) -> dict:
-    """Renvoie le contenu du jeton ; lève jwt.InvalidTokenError s'il est faux ou expiré."""
     return jwt.decode(jeton, parametres().jwt_secret, algorithms=[ALGORITHME])

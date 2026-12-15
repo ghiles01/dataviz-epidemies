@@ -21,10 +21,12 @@ describe('calculerChiffresCles', () => {
     expect(c.record).toEqual({ saison: '1988-89', pic: 1793 })
     expect(c.picMedian).toBe(827)
     expect(c.enCours).toEqual({ saison: '2026-27', pic: 131 })
+    expect(c.dernierComplet).toEqual({ saison: '2025-26', rang: 3, nb: 3 })
   })
   it('ne plante pas sans données', () => {
     const c = calculerChiffresCles([])
     expect(c.record).toBeNull()
     expect(c.enCours).toBeNull()
+    expect(c.dernierComplet).toBeNull()
   })
 })
