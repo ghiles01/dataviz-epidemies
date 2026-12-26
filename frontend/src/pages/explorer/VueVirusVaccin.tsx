@@ -6,6 +6,8 @@ import type { LigneSaison, VirusSaison } from '../../api/types'
 import { D3Graphique } from '../../charts/D3Graphique'
 import { dessinerVirusVaccin, preparerVirusVaccin } from '../../charts/virusVaccin'
 import ARetenir from './ARetenir'
+import DonneesGraphique from './DonneesGraphique'
+import { resumeVirusVaccin } from './resumes'
 
 export default function VueVirusVaccin() {
   const [donnees, setDonnees] = useState<{ lignes: LigneSaison[]; virus: VirusSaison[] } | null>(null)
@@ -19,6 +21,8 @@ export default function VueVirusVaccin() {
 
   const saisons = useMemo(() => (donnees ? preparerVirusVaccin(donnees.lignes, donnees.virus) : []), [donnees])
 
+  const resume = useMemo(() => resumeVirusVaccin(saisons), [saisons])
+
   return (
     <section id="virus-vaccin" className="section-vue">
       <h2>Quel virus, quel vaccin, quel hiver ?</h2>
@@ -27,11 +31,7 @@ export default function VueVirusVaccin() {
         {saisons.length > 0 && ` (${saisons[0].saison} → ${saisons[saisons.length - 1].saison})`}, chacun avec sa propre
         échelle. Les hivers dominés par H3N2, ou ceux où le vaccin correspondait mal au virus, sont-ils plus forts ?
       </p>
-      <ARetenir>
-        Les deux hivers les plus forts depuis 2008-09 (2008-09 et 2014-15) sont dominés par H3N2, et en 2014-15 le
-        vaccin n'était efficace qu'à 19 %. Mais sur l'ensemble des saisons, la part de H3N2 n'explique pas à elle seule
-        la force d'un hiver.
-      </ARetenir>
+      {resume && <ARetenir>{resume}</ARetenir>}
       <div className="carte-graphique">
         {erreur && <p className="erreur">Impossible de charger les données : {erreur}</p>}
         {!erreur && !donnees && <p className="chargement">Chargement des données…</p>}
@@ -51,6 +51,22 @@ export default function VueVirusVaccin() {
           </p>
         )}
       </div>
+      {saisons.length > 0 && (
+        <DonneesGraphique
+          fichier="virus-et-vaccin"
+          colonnes={['Hiver', 'Pic', 'H1N1 (%)', 'H3N2 (%)', 'B (%)', 'Virus détectés', 'Efficacité (%)', 'IC bas', 'IC haut', 'Souche H3N2 changée']}
+          lignes={saisons.map((s) => [
+            s.saison,
+            s.pic,
+            ...(['partH1n1', 'partH3n2', 'partB'] as const).map((c) => (s.parts[c] === null ? null : Math.round((s.parts[c] as number) * 1000) / 10)),
+            s.nbVirus,
+            s.efficacite,
+            s.efficaciteBas,
+            s.efficaciteHaut,
+            s.soucheH3n2Changee === null ? null : s.soucheH3n2Changee ? 'oui' : 'non',
+          ])}
+        />
+      )}
       {saisons.length > 0 && (
         <EnregistrerAnalyse
           typeGraphique="virus_vaccin"

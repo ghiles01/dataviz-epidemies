@@ -107,7 +107,8 @@ export function dessinerVirusVaccin(conteneur: HTMLElement, saisons: SaisonVirus
     .attr('class', 'virus-vaccin')
     // Le dessin s'adapte à la largeur du cadre (viewBox + largeur 100 % en CSS) : jamais de débordement.
     .attr('viewBox', `0 0 ${largeur} ${hauteur}`)
-    .attr('role', 'img')
+    // « group » et non « img » : la légende contient des boutons accessibles au clavier.
+    .attr('role', 'group')
     .attr(
       'aria-label',
       `Trois graphiques alignés sur les saisons ${saisons[0]?.saison} à ${saisons[saisons.length - 1]?.saison} : ` +

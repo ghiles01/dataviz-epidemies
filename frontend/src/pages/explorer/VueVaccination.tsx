@@ -11,6 +11,7 @@ import { INDICATEURS_COUVERTURE, type IndicateurCouverture, dessinerNuage } from
 import { creerLienSurvol } from '../../charts/survolLie'
 import ARetenir from './ARetenir'
 import CopierLien from './CopierLien'
+import DonneesGraphique from './DonneesGraphique'
 import { resumeVaccination } from './resumes'
 
 export default function VueVaccination() {
@@ -114,6 +115,13 @@ export default function VueVaccination() {
             Sources : Santé publique France (couverture vaccinale par région), réseau Sentinelles (Inserm, Sorbonne
             Université) ; contours des régions d'après france-geojson.
           </p>
+          <DonneesGraphique
+            fichier={`vaccination-${saison}`}
+            colonnes={['Région', 'Hiver', 'Couverture 65 ans et + (%)', 'Couverture < 65 ans à risque (%)', 'Pic de grippe']}
+            lignes={lignes
+              .filter((l) => l.saison === saison)
+              .map((l) => [nomsRegions.get(l.zone) ?? l.zone, l.saison, l.couv65plus, l.couvMoins65Risque, l.grippeTaux100kPic])}
+          />
           <EnregistrerAnalyse
             typeGraphique="nuage_croisement"
             config={{ indicateur, saison }}

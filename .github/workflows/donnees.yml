@@ -2,7 +2,8 @@
 # données > Run workflow).
 #   1. télécharge les sources (Sentinelles, FluNet, Santé publique France) ;
 #   2. recalcule les indicateurs, remplit la base en ligne (Neon) et réécrit les JSON du site ;
-#   3. si les données ont changé : commit sur main, puis republication du site sur GitHub Pages.
+#   3. copie les articles publiés (articles.json), pour que le site les affiche même si l'API dort ;
+#   4. si quelque chose a changé : commit sur main, puis republication du site sur GitHub Pages.
 # À régler une fois : Settings > Secrets and variables > Actions > Secrets > New repository secret
 #   DATABASE_URL = postgresql+psycopg://…@….neon.tech/neondb?sslmode=require  (la même que sur Render)
 name: Mise à jour des données
@@ -50,6 +51,15 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           EXIGER_BASE: "1"
         run: python -m pipeline charger
+
+      # L'API gratuite peut mettre ~50 s à se réveiller. En cas d'échec, on garde la copie précédente.
+      - name: Copier les articles publiés
+        continue-on-error: true
+        run: |
+          curl -fsS --retry 6 --retry-delay 15 --retry-all-errors --max-time 90 \
+            https://dataviz-epidemies-api.onrender.com/api/articles -o /tmp/articles.json
+          python -c "import json; a = json.load(open('/tmp/articles.json')); assert isinstance(a, list) and a; print(len(a), 'articles')"
+          cp /tmp/articles.json frontend/public/donnees/articles.json
 
       - name: Enregistrer les JSON s'ils ont changé
         id: enregistrement

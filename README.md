@@ -14,7 +14,6 @@ Une application qui croise l'évolution hebdomadaire de la grippe, de la gastro-
   rédaction et validation des articles.
 
 ![Capture d'écran du site](docs/images/capture.png)
-<!-- À ajouter avant le rendu final : docs/images/capture.png -->
 
 **Site en ligne** : https://ghiles01.github.io/dataviz-epidemies/ · **API** : https://dataviz-epidemies-api.onrender.com/docs
 (hébergement : [docs/architecture.md](docs/architecture.md#hébergement))
@@ -27,11 +26,16 @@ Page **Explorer** (`#/explorer`) :
 |---|---|---|
 | Calendrier des épidémies | Quels hivers ont été les plus forts depuis 1984, et quand ? | fait |
 | Comparer deux hivers | Où se situe l'hiver en cours par rapport aux autres et à la médiane ? | fait |
+| Avant/après Covid | Les autres épidémies ont-elles changé depuis 2020 ? | fait |
+| Régions | Quelles régions sont touchées en premier, lesquelles le plus ? | fait |
 | Vaccination par région | Les régions moins vaccinées ont-elles des hivers plus forts ? | fait |
 | Virus et vaccin | Les hivers dominés par H3N2 ou mal couverts par le vaccin sont-ils plus forts ? | fait |
+| Synthèse | Parmi quatre facteurs (virus, vaccin, vaccination, moment du pic), lequel explique la force d'un hiver ? | fait |
+
+Sous chaque graphique : les données en tableau et en CSV, et un lien qui rouvre la vue avec ses réglages.
 
 Page **Articles** (`#/articles`) : les conclusions publiées, chacune avec son graphique interactif
-(`#/articles/:id`) ; les trois dernières apparaissent aussi sur l'Accueil.
+(`#/articles/:id`). Page **Le projet** (`#/projet`) : public, choix des graphiques, fonctionnement, limites et sources.
 
 ## L'espace des comptes
 

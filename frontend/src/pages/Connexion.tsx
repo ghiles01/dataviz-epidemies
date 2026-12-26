@@ -32,13 +32,22 @@ export default function Connexion() {
   async function envoyer(evenement: FormEvent<HTMLFormElement>) {
     evenement.preventDefault()
     setErreur(null)
+    // On lit les champs dans le formulaire lui-même : quand Chrome les remplit automatiquement,
+    // React ne reçoit les valeurs qu'après un clic de l'utilisateur.
+    const donnees = new FormData(evenement.currentTarget)
+    const emailSaisi = String(donnees.get('email') ?? '').trim()
+    const motDePasseSaisi = String(donnees.get('mot-de-passe') ?? '')
+    if (!emailSaisi || !motDePasseSaisi) {
+      setErreur("Saisissez l'e-mail et le mot de passe.")
+      return
+    }
     if (!API_CONFIGUREE) {
       setErreur(messageErreurConnexion(null, false))
       return
     }
     setEnCours(true)
     try {
-      await connexion(email, motDePasse)
+      await connexion(emailSaisi, motDePasseSaisi)
       navigate(destination, { replace: true })
     } catch (e) {
       setErreur(messageErreurConnexion(e, true))
@@ -47,7 +56,7 @@ export default function Connexion() {
   }
 
   return (
-    <div className="connexion">
+    <main className="connexion">
       <aside className="connexion-presentation">
         <div className="connexion-marque">
           <img src={`${import.meta.env.BASE_URL}logo-blanc.svg`} alt="" width={44} height={44} />
@@ -79,6 +88,7 @@ export default function Connexion() {
           <label htmlFor="email">E-mail</label>
           <input
             id="email"
+            name="email"
             type="email"
             autoComplete="username"
             required
@@ -89,6 +99,7 @@ export default function Connexion() {
           <label htmlFor="mot-de-passe">Mot de passe</label>
           <input
             id="mot-de-passe"
+            name="mot-de-passe"
             type="password"
             autoComplete="current-password"
             required
@@ -96,7 +107,7 @@ export default function Connexion() {
             onChange={(e) => setMotDePasse(e.target.value)}
           />
 
-          <button type="submit" disabled={enCours || !email || !motDePasse}>
+          <button type="submit" disabled={enCours}>
             Se connecter
           </button>
 
@@ -110,6 +121,6 @@ export default function Connexion() {
           </Link>
         </form>
       </div>
-    </div>
+    </main>
   )
 }

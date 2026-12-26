@@ -51,6 +51,25 @@ export const CHOIX = [
       'Barres à 100 % pour les parts de virus, couleurs fixes (H3N2 toujours orange). L’efficacité est un graphique séparé, aligné sur les mêmes saisons.',
     ecarte: 'Le camembert (un par saison, angles difficiles à comparer) et le double axe Y.',
   },
+  {
+    vue: 'covid',
+    titre: 'Total par saison, avant et après',
+    pourquoi: 'Des barres pour comparer des quantités, et une bande qui montre la normale d’avant le Covid.',
+    ecarte: 'Une moyenne seule, qui cacherait les écarts d’une saison à l’autre.',
+  },
+  {
+    vue: 'regions',
+    titre: 'Points par région',
+    pourquoi: 'Un point par hiver : on voit si une région est en avance à chaque fois ou une seule fois. Les régions sont triées.',
+    ecarte: 'Une carte animée, où l’œil ne peut pas compter les hivers.',
+  },
+  {
+    vue: 'facteurs',
+    titre: 'Synthèse en quatre panneaux',
+    pourquoi:
+      'Même échelle verticale partout : on compare quatre facteurs d’un coup d’œil. Le survol suit un hiver dans tous les panneaux.',
+    ecarte: 'Un modèle prédictif : 17 hivers ne suffisent pas pour séparer l’effet de chaque facteur.',
+  },
 ]
 
 export const ETAPES_ARCHITECTURE = [

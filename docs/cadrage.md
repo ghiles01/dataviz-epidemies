@@ -54,7 +54,7 @@ Tous les fichiers ont été téléchargés et vérifiés le 27/11/2026. Le déta
 
 - **Clé commune : la saison**, de la semaine 35 à la semaine 34 de l'année suivante. Pour la vaccination, l'année *N* du fichier correspond à la saison *N*/*N*+1.
 - **Clé géographique : le code INSEE des régions 2016**, utilisé par Sentinelles comme par Santé publique France. On garde les 13 régions métropolitaines.
-- Le pipeline calcule pour chaque saison et chaque zone : **pic, semaine du pic, cumul et durée** de l'épidémie (table `indicateur_saison`). Pour FluNet, il calcule la **part estimée de H1N1, de H3N2 et de B** parmi les virus détectés (les virus A non sous-typés sont répartis comme les A sous-typés) et le **sous-type dominant**.
+- Le pipeline calcule pour chaque saison et chaque zone : **pic, semaine du pic, cumul et durée** de l'épidémie (table `indicateur_saison`). Pour FluNet, il calcule la **part estimée de H1N1, de H3N2 et de B** parmi les virus détectés (les virus A non sous-typés sont répartis comme les A sous-typés de la saison) et le **sous-type dominant**.
 - Les croisements portent sur ces tables par saison, jamais directement sur les données hebdomadaires.
 
 ### Plan de secours
@@ -99,16 +99,17 @@ Règles communes : une seule échelle par axe (jamais deux axes Y), info-bulle a
 | Interface | React + Vite + TypeScript, routage par `#` | Compatible avec GitHub Pages ; composants réutilisables entre site public et tableau de bord |
 | Données | Pipeline Python (pandas) → PostgreSQL | Sources hétérogènes à nettoyer et fusionner, calculs par saison |
 | API | FastAPI + SQLAlchemy + Alembic, comptes avec JWT | Rôles analyste/admin et circuit des articles |
-| Publication | GitHub Pages + copie JSON des données | Le site public reste fonctionnel même sans serveur (exigence du rendu final) |
+| Publication | Site sur GitHub Pages ; API sur Render, base PostgreSQL sur Neon ; copie JSON des données | Le site public reste fonctionnel même sans serveur (exigence du rendu final) |
+| Mise à jour | Tâche GitHub Actions chaque lundi : téléchargement, calculs, base et JSON du site | Données toujours à jour sans intervention |
 | Qualité | Tests (pytest, vitest) et intégration continue GitHub Actions | Vérifier chaque modification avant de la fusionner |
 
 ## 7. Organisation du groupe
 
-**Communication** : *à compléter (ex. groupe WhatsApp)* pour les échanges rapides ; **Issues GitHub** pour les tâches ; une pull request relue par un autre membre avant chaque fusion.
+**Communication** : **WhatsApp** pour les échanges courts au quotidien, **Discord** pour les appels et le travail à distance, et des **échanges en présentiel** à la faculté. Pour le code : **GitHub**, avec une branche par tâche et une pull request relue par l'autre membre et vérifiée par l'intégration continue avant chaque fusion.
 
-**Sessions de travail hors séances** : *à compléter* (proposition : une séance par semaine, plus les séances banalisées du 15/12 et du 06/01).
+**Sessions de travail hors séances** : **deux séances communes par semaine**, en plus des séances banalisées du 15/12 et du 06/01, jusqu'à la soutenance du 15/01.
 
-**Répartition des rôles** (proposition à valider ; chacun contribue aussi au code D3 et à la conception) :
+**Répartition des rôles** (chacun contribue aussi au code D3 et à la conception, et relit le travail de l'autre) :
 
 | Membre | Rôle principal | Lot |
 |---|---|---|
@@ -121,10 +122,10 @@ Règles communes : une seule échelle par axe (jamais deux axes Y), info-bulle a
 | Date | Jalon |
 |---|---|
 | 01/12 | Sujet validé, dépôt et site en place ✅ |
-| 08/12 | Ce document de cadrage |
-| 15/12 | Peer-review, données dans la base, premier graphique D3 |
-| 06/01 | Version quasi complète : 4 vues, tableau de bord, premiers articles |
-| 12/01 | Soutenance (démo dans le navigateur) |
+| 08/12 | Ce document de cadrage ✅ |
+| 15/12 | Peer-review ; données en ligne (API + base) ✅ et premières vues D3 ✅ |
+| 06/01 | Version quasi complète : 4 vues ✅, tableau de bord ✅, premiers articles ✅ ; corrections après le peer-review |
+| 15/01 | Soutenance (démo dans le navigateur) |
 | 23/01 | Rendu final |
 
 ## 8. Esquisses initiales
@@ -153,9 +154,55 @@ Dessinées en D3.js avec les **vraies données** (Sentinelles, Santé publique F
 
 ![Maquette 5 — tableau de bord](images/maquette-5-tableau-de-bord.png)
 
-### Esquisses papier
+**6. Connexion (analystes).** Écran coupé en deux : présentation du projet à gauche, formulaire à droite. Pas d'inscription : les comptes sont créés par un administrateur.
 
-*À ajouter après la séance de conception en équipe (méthode des 5 feuilles du cours). Déroulé : [docs/guides/02_esquisses.md](https://github.com/ghiles01/dataviz-epidemies/blob/main/docs/guides/02_esquisses.md).*
+![Maquette 6 — connexion](images/maquette-6-connexion.png)
+
+### Organisation retenue
+
+Nous avons comparé trois organisations du site :
+
+| Piste | Avantages | Inconvénients |
+|---|---|---|
+| Un écran par question | Clair, une vue par tâche | Les liens entre T1, T2 et T3 se voient mal |
+| Un récit qui défile | Guide le grand public | Peu d'exploration libre |
+| Un tableau de bord unique | Toutes les vues liées, idéal pour un analyste | Trop dense pour le grand public |
+
+La version retenue combine les trois : un **accueil** qui pose la question, **une vue par tâche** (page Explorer), des **articles** commentés et un **tableau de bord** pour les analystes.
+
+### Écrans Figma
+
+Les maquettes ont ensuite été reprises dans Figma sous forme d'écrans complets du site (charte : police Inter, bleu `#2a78d6`, orange `#eb6834` pour A(H3N2) et la sélection, vert d'eau `#1baf7a` pour B), construits à partir des données réelles.
+
+**Accueil.** La question, quatre chiffres clés, les quatre vues et les derniers articles.
+
+![Figma — accueil](images/figma-01-accueil.jpg)
+
+**Explorer : calendrier et comparateur (T1).**
+
+![Figma — calendrier et comparateur](images/figma-02-explorer-calendrier-comparateur.jpg)
+
+**Explorer : vaccination par région (T2).** Carte et nuage liés : survoler une région met son point en évidence.
+
+![Figma — vaccination](images/figma-03-explorer-vaccination.jpg)
+
+**Explorer : virus et vaccin (T3).** Part estimée de chaque sous-type, efficacité du vaccin et changements de souche.
+
+![Figma — virus et vaccin](images/figma-04-explorer-virus-vaccin.jpg)
+
+**Articles.** L'article le plus récent à la une, filtres par thème et recherche.
+
+![Figma — articles](images/figma-05-articles.jpg)
+
+**Article.** Texte à gauche, graphiques à droite avec un onglet par graphique.
+
+![Figma — article](images/figma-06-article-deux-colonnes.jpg)
+
+**Connexion et tableau de bord.**
+
+![Figma — connexion](images/figma-07-connexion.jpg)
+
+![Figma — tableau de bord](images/figma-08-tableau-de-bord.jpg)
 
 ---
 
