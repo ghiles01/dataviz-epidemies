@@ -1,15 +1,50 @@
 /**
  * Accès aux données.
  *
- * - lirePublic(cheminApi, fichierSecours) : interroge l'API si elle est configurée ; sinon, ou si elle ne
- *   répond pas, lit la copie JSON de secours dans public/donnees/ (cas de GitHub Pages). Les réponses sont
- *   gardées en mémoire : les gros fichiers d'incidence (≈ 2,5 Mo) ne sont téléchargés qu'une fois.
+ * - lirePublic(cheminApi, fichierSecours) : interroge l'API si elle est configurée ; si elle échoue, ou si elle
+ *   n'a pas répondu au bout de DELAI_SECOURS (hébergement gratuit : ~50 s de réveil), lit aussi la copie JSON
+ *   de public/donnees/ et garde la première réponse. Les réponses restent en mémoire : les gros fichiers
+ *   d'incidence (≈ 2,5 Mo) ne sont téléchargés qu'une fois.
  * - appelApi(chemin, { methode, corps, jeton }) : appels réservés aux comptes (pas de copie de secours),
  *   avec le jeton dans l'en-tête Authorization.
  */
 import { API_CONFIGUREE, API_URL, DOSSIER_SECOURS } from '../config'
 
 const cache = new Map<string, Promise<unknown>>()
+
+/** Attente maximale de l'API avant de lancer aussi la lecture de la copie de secours. */
+export const DELAI_SECOURS = 1500
+
+/** Première réponse valide entre l'API et la copie de secours, lancée après un délai ou dès que l'API échoue. */
+export function premierRepondant<T>(api: Promise<T>, secours: () => Promise<T>, delai = DELAI_SECOURS): Promise<T> {
+  return new Promise((resolve, reject) => {
+    let lance = false
+    let echecs = 0
+    let erreurApi: unknown
+    const echec = () => {
+      echecs += 1
+      if (echecs === 2) reject(erreurApi)
+    }
+    const lancer = () => {
+      if (lance) return
+      lance = true
+      secours().then(resolve, echec)
+    }
+    const minuteur = setTimeout(lancer, delai)
+    api.then(
+      (v) => {
+        clearTimeout(minuteur)
+        resolve(v)
+      },
+      (e: unknown) => {
+        clearTimeout(minuteur)
+        erreurApi = e
+        lancer()
+        echec()
+      },
+    )
+  })
+}
 
 async function lireJson<T>(url: string): Promise<T> {
   const reponse = await fetch(url)
@@ -28,7 +63,7 @@ export function lirePublic<T>(cheminApi: string, fichierSecours: string): Promis
   if (enCache) return enCache as Promise<T>
 
   const secours = () => lireJson<T>(DOSSIER_SECOURS + fichierSecours)
-  const promesse = API_CONFIGUREE ? lireJson<T>(API_URL + cheminApi).catch(secours) : secours()
+  const promesse = API_CONFIGUREE ? premierRepondant(lireJson<T>(API_URL + cheminApi), secours) : secours()
   // En cas d'échec, on oublie la promesse pour pouvoir réessayer plus tard.
   promesse.catch(() => cache.delete(cle))
   cache.set(cle, promesse)

@@ -21,6 +21,9 @@ pour rester distinctes pour les daltoniens. Les échelles séquentielles (calend
 clair → foncé : `#cde2fb #9ec5f4 #6da7ec #3987e5 #256abf #184f95 #0d366b`. Les jetons sont dans
 `frontend/src/index.css`.
 
+Dans l'interface, les textes, liens et boutons bleus utilisent `#1f6bc5`, un cran plus foncé : le bleu `#2a78d6` n'a
+qu'un contraste de 4,4:1 sur blanc, sous le seuil d'accessibilité AA (4,5:1). Il reste réservé aux graphiques.
+
 ## Logo
 
 | Fichier (`frontend/public/`) | Usage |

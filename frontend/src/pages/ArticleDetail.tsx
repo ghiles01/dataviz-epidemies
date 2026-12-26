@@ -61,7 +61,12 @@ export default function ArticleDetail() {
     let vivant = true
     const charger = Number.isInteger(numero) ? lireArticlePublie(numero) : Promise.reject(new ErreurApi(404, ''))
     charger
-      .then((article) => vivant && (setEtat({ id: numero, article }), setActif(0)))
+      .then((article) => {
+        if (!vivant) return
+        setEtat({ id: numero, article })
+        setActif(0)
+        document.title = `${article.titre} · 40 ans d'épidémies en France`
+      })
       .catch((e: unknown) => vivant && setEtat({ id: numero, erreur: messageErreur(e) }))
     return () => {
       vivant = false

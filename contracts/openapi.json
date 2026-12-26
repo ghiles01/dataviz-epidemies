@@ -1,0 +1,1623 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "40 ans d'épidémies en France — API",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/sante": {
+      "get": {
+        "tags": [
+          "santé"
+        ],
+        "summary": "Sante",
+        "description": "Vérifie que l'API répond et que la base est joignable.",
+        "operationId": "sante_api_sante_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Sante Api Sante Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/donnees/zones": {
+      "get": {
+        "tags": [
+          "données"
+        ],
+        "summary": "Zones",
+        "description": "France + régions présentes dans les données → zones.json.",
+        "operationId": "zones_api_donnees_zones_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "type": "array",
+                  "title": "Response Zones Api Donnees Zones Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/donnees/incidence": {
+      "get": {
+        "tags": [
+          "données"
+        ],
+        "summary": "Incidence",
+        "description": "Série hebdomadaire par zone → incidence-{maladie}.json (une seule zone si « zone » est donné).",
+        "operationId": "incidence_api_donnees_incidence_get",
+        "parameters": [
+          {
+            "name": "maladie",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "grippe",
+                "gastro",
+                "varicelle"
+              ],
+              "type": "string",
+              "title": "Maladie"
+            }
+          },
+          {
+            "name": "zone",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Zone"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Incidence Api Donnees Incidence Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/donnees/indicateurs-saison": {
+      "get": {
+        "tags": [
+          "données"
+        ],
+        "summary": "Indicateurs Saison",
+        "description": "Pic, semaine du pic et cumul de chaque saison → indicateurs-saison.json.",
+        "operationId": "indicateurs_saison_api_donnees_indicateurs_saison_get",
+        "parameters": [
+          {
+            "name": "maladie",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "grippe",
+                    "gastro",
+                    "varicelle"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Maladie"
+            }
+          },
+          {
+            "name": "zone",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Zone"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  },
+                  "title": "Response Indicateurs Saison Api Donnees Indicateurs Saison Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/donnees/vaccination-regions": {
+      "get": {
+        "tags": [
+          "données"
+        ],
+        "summary": "Vaccination Regions",
+        "description": "Couverture par région et saison, avec le pic de grippe de la même région → vaccination-regions.json.",
+        "operationId": "vaccination_regions_api_donnees_vaccination_regions_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "type": "array",
+                  "title": "Response Vaccination Regions Api Donnees Vaccination Regions Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/donnees/virus-saison": {
+      "get": {
+        "tags": [
+          "données"
+        ],
+        "summary": "Virus Saison",
+        "description": "Virus détectés par sous-type et par saison (FluNet, France) → virus-saison.json.",
+        "operationId": "virus_saison_api_donnees_virus_saison_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "type": "array",
+                  "title": "Response Virus Saison Api Donnees Virus Saison Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/donnees/souches-vaccinales": {
+      "get": {
+        "tags": [
+          "données"
+        ],
+        "summary": "Souches Vaccinales",
+        "description": "Souches recommandées par l'OMS pour chaque saison → souches-vaccinales.json.",
+        "operationId": "souches_vaccinales_api_donnees_souches_vaccinales_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "type": "array",
+                  "title": "Response Souches Vaccinales Api Donnees Souches Vaccinales Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/croisements/variables": {
+      "get": {
+        "tags": [
+          "croisements"
+        ],
+        "summary": "Variables",
+        "description": "Variables que l'on peut croiser, avec leur description.",
+        "operationId": "variables_api_croisements_variables_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "type": "array",
+                  "title": "Response Variables Api Croisements Variables Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/croisements/saisons": {
+      "get": {
+        "tags": [
+          "croisements"
+        ],
+        "summary": "Saisons",
+        "description": "Une ligne par saison complète (grippe, France) avec tous les facteurs → croisements-saisons.json.",
+        "operationId": "saisons_api_croisements_saisons_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "type": "array",
+                  "title": "Response Saisons Api Croisements Saisons Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/croisements/correlation": {
+      "get": {
+        "tags": [
+          "croisements"
+        ],
+        "summary": "Correlation Saisons",
+        "description": "Corrélations de Pearson et de Spearman entre deux variables, sur les saisons où les deux sont connues.\n\nx et y : noms en camelCase (voir /variables), ex. x=couv65plus&y=taux100kPic.\navant_2020=true : seulement les saisons avant la rupture de méthode de 2020.",
+        "operationId": "correlation_saisons_api_croisements_correlation_get",
+        "parameters": [
+          {
+            "name": "x",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "X"
+            }
+          },
+          {
+            "name": "y",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Y"
+            }
+          },
+          {
+            "name": "avant_2020",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Avant 2020"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Correlation Saisons Api Croisements Correlation Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/connexion": {
+      "post": {
+        "tags": [
+          "comptes"
+        ],
+        "summary": "Connexion",
+        "description": "Email + mot de passe -> jeton à envoyer ensuite dans « Authorization: Bearer <jeton> ».",
+        "operationId": "connexion_api_auth_connexion_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Connexion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Jeton"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/moi": {
+      "get": {
+        "tags": [
+          "comptes"
+        ],
+        "summary": "Moi",
+        "operationId": "moi_api_auth_moi_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UtilisateurLu"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/auth/utilisateurs": {
+      "get": {
+        "tags": [
+          "comptes"
+        ],
+        "summary": "Utilisateurs",
+        "operationId": "utilisateurs_api_auth_utilisateurs_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/UtilisateurLu"
+                  },
+                  "type": "array",
+                  "title": "Response Utilisateurs Api Auth Utilisateurs Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "comptes"
+        ],
+        "summary": "Creer Utilisateur",
+        "operationId": "creer_utilisateur_api_auth_utilisateurs_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UtilisateurCree"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UtilisateurLu"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/analyses": {
+      "get": {
+        "tags": [
+          "analyses"
+        ],
+        "summary": "Lister",
+        "description": "Mes analyses (toutes pour un admin), les plus récentes d'abord.",
+        "operationId": "lister_api_analyses_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AnalyseLue"
+                  },
+                  "type": "array",
+                  "title": "Response Lister Api Analyses Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "analyses"
+        ],
+        "summary": "Creer",
+        "operationId": "creer_api_analyses_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalyseCreee"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyseLue"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/analyses/{analyse_id}": {
+      "get": {
+        "tags": [
+          "analyses"
+        ],
+        "summary": "Detail",
+        "operationId": "detail_api_analyses__analyse_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "analyse_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Analyse Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyseLue"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "analyses"
+        ],
+        "summary": "Supprimer",
+        "operationId": "supprimer_api_analyses__analyse_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "analyse_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Analyse Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/articles": {
+      "get": {
+        "tags": [
+          "articles (public)"
+        ],
+        "summary": "Articles Publies",
+        "operationId": "articles_publies_api_articles_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ArticleLu"
+                  },
+                  "type": "array",
+                  "title": "Response Articles Publies Api Articles Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/articles/{article_id}": {
+      "get": {
+        "tags": [
+          "articles (public)"
+        ],
+        "summary": "Article Publie",
+        "operationId": "article_publie_api_articles__article_id__get",
+        "parameters": [
+          {
+            "name": "article_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Article Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArticleLu"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/redaction/articles": {
+      "get": {
+        "tags": [
+          "articles (rédaction)"
+        ],
+        "summary": "Mes Articles",
+        "description": "Mes articles ; pour un admin, tous les articles (ex. ?statut=soumis pour ceux à valider).",
+        "operationId": "mes_articles_api_redaction_articles_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "statut",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Statut"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ArticleLu"
+                  },
+                  "title": "Response Mes Articles Api Redaction Articles Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "articles (rédaction)"
+        ],
+        "summary": "Creer",
+        "operationId": "creer_api_redaction_articles_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArticleCree"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArticleLu"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/redaction/articles/{article_id}": {
+      "get": {
+        "tags": [
+          "articles (rédaction)"
+        ],
+        "summary": "Detail",
+        "operationId": "detail_api_redaction_articles__article_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "article_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Article Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArticleLu"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "articles (rédaction)"
+        ],
+        "summary": "Modifier",
+        "description": "Modifier un brouillon ou un article refusé (qui redevient brouillon).",
+        "operationId": "modifier_api_redaction_articles__article_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "article_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Article Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArticleModifie"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArticleLu"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "articles (rédaction)"
+        ],
+        "summary": "Supprimer",
+        "operationId": "supprimer_api_redaction_articles__article_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "article_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Article Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/redaction/articles/{article_id}/soumettre": {
+      "post": {
+        "tags": [
+          "articles (rédaction)"
+        ],
+        "summary": "Soumettre",
+        "operationId": "soumettre_api_redaction_articles__article_id__soumettre_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "article_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Article Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArticleLu"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/redaction/articles/{article_id}/publier": {
+      "post": {
+        "tags": [
+          "articles (rédaction)"
+        ],
+        "summary": "Publier",
+        "operationId": "publier_api_redaction_articles__article_id__publier_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "article_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Article Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArticleLu"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/redaction/articles/{article_id}/refuser": {
+      "post": {
+        "tags": [
+          "articles (rédaction)"
+        ],
+        "summary": "Refuser",
+        "operationId": "refuser_api_redaction_articles__article_id__refuser_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "article_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Article Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Refus"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArticleLu"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AnalyseCreee": {
+        "properties": {
+          "titre": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Titre"
+          },
+          "typeGraphique": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Typegraphique"
+          },
+          "config": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Config",
+            "default": {}
+          }
+        },
+        "type": "object",
+        "required": [
+          "titre",
+          "typeGraphique"
+        ],
+        "title": "AnalyseCreee"
+      },
+      "AnalyseLue": {
+        "properties": {
+          "titre": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Titre"
+          },
+          "typeGraphique": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Typegraphique"
+          },
+          "config": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Config",
+            "default": {}
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "auteurId": {
+            "type": "integer",
+            "title": "Auteurid"
+          },
+          "creeLe": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Creele"
+          }
+        },
+        "type": "object",
+        "required": [
+          "titre",
+          "typeGraphique",
+          "id",
+          "auteurId",
+          "creeLe"
+        ],
+        "title": "AnalyseLue"
+      },
+      "ArticleCree": {
+        "properties": {
+          "titre": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Titre"
+          },
+          "chapeau": {
+            "type": "string",
+            "title": "Chapeau",
+            "default": ""
+          },
+          "texte": {
+            "type": "string",
+            "title": "Texte",
+            "default": ""
+          },
+          "analyseId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Analyseid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "titre"
+        ],
+        "title": "ArticleCree"
+      },
+      "ArticleLu": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "titre": {
+            "type": "string",
+            "title": "Titre"
+          },
+          "chapeau": {
+            "type": "string",
+            "title": "Chapeau"
+          },
+          "texte": {
+            "type": "string",
+            "title": "Texte"
+          },
+          "statut": {
+            "type": "string",
+            "enum": [
+              "brouillon",
+              "soumis",
+              "publie",
+              "refuse"
+            ],
+            "title": "Statut"
+          },
+          "analyseId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Analyseid"
+          },
+          "analyse": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnalyseLue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "analyses": {
+            "items": {
+              "$ref": "#/components/schemas/AnalyseLue"
+            },
+            "type": "array",
+            "title": "Analyses",
+            "default": []
+          },
+          "auteurId": {
+            "type": "integer",
+            "title": "Auteurid"
+          },
+          "auteurNom": {
+            "type": "string",
+            "title": "Auteurnom"
+          },
+          "commentaireAdmin": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commentaireadmin"
+          },
+          "creeLe": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Creele"
+          },
+          "modifieLe": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Modifiele"
+          },
+          "publieLe": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publiele"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "titre",
+          "chapeau",
+          "texte",
+          "statut",
+          "analyseId",
+          "analyse",
+          "auteurId",
+          "auteurNom",
+          "commentaireAdmin",
+          "creeLe",
+          "modifieLe",
+          "publieLe"
+        ],
+        "title": "ArticleLu"
+      },
+      "ArticleModifie": {
+        "properties": {
+          "titre": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Titre"
+          },
+          "chapeau": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chapeau"
+          },
+          "texte": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Texte"
+          },
+          "analyseId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Analyseid"
+          }
+        },
+        "type": "object",
+        "title": "ArticleModifie"
+      },
+      "Connexion": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "motDePasse": {
+            "type": "string",
+            "title": "Motdepasse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "motDePasse"
+        ],
+        "title": "Connexion"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Jeton": {
+        "properties": {
+          "jeton": {
+            "type": "string",
+            "title": "Jeton"
+          },
+          "utilisateur": {
+            "$ref": "#/components/schemas/UtilisateurLu"
+          }
+        },
+        "type": "object",
+        "required": [
+          "jeton",
+          "utilisateur"
+        ],
+        "title": "Jeton"
+      },
+      "Refus": {
+        "properties": {
+          "commentaire": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Commentaire"
+          }
+        },
+        "type": "object",
+        "required": [
+          "commentaire"
+        ],
+        "title": "Refus"
+      },
+      "UtilisateurCree": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "nom": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Nom"
+          },
+          "motDePasse": {
+            "type": "string",
+            "minLength": 8,
+            "title": "Motdepasse"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "analyste",
+              "admin"
+            ],
+            "title": "Role",
+            "default": "analyste"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "nom",
+          "motDePasse"
+        ],
+        "title": "UtilisateurCree"
+      },
+      "UtilisateurLu": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "nom": {
+            "type": "string",
+            "title": "Nom"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "analyste",
+              "admin"
+            ],
+            "title": "Role"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "nom",
+          "role"
+        ],
+        "title": "UtilisateurLu"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

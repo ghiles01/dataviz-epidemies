@@ -7,6 +7,7 @@ export function messageErreurConnexion(erreur: unknown, apiConfiguree: boolean):
   if (!apiConfiguree) return "L'API n'est pas configurée."
   if (erreur instanceof ErreurApi) {
     if (erreur.statut === 401) return 'Email ou mot de passe incorrect.'
+    if (erreur.statut === 429) return 'Trop d’essais : réessayez dans quelques minutes.'
     if (erreur.statut === 422) return 'Adresse email invalide.'
   }
   // Pas de réponse (réseau, serveur endormi) ou erreur 5xx

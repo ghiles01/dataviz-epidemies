@@ -28,7 +28,7 @@ describe('resumeCalendrier', () => {
 })
 
 describe('resumeComparateur', () => {
-  const base = { pic: 339, rangPic: 20 }
+  const base = { pic: 339, rangPic: 20, cumul: null, classementCumul: null }
   it('place les deux hivers par tiers', () => {
     expect(
       resumeComparateur([

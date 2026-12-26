@@ -3,6 +3,7 @@
  * (0 = semaine 35, début septembre).
  *
  * - saisons A et B en couleur, autres saisons depuis 2010-11 en gris, médiane 2000-01 → 2019-20 en pointillés ;
+ * - bande claire autour de A et B : intervalle de confiance à 95 % de l'estimation ;
  * - réticule vertical qui suit la souris, avec les valeurs des deux saisons dans l'info-bulle ;
  * - clic sur une courbe grise → `auChoixComparaison(saison)` (elle devient la saison B).
  */
@@ -63,6 +64,9 @@ export interface FicheSaison {
    *  la place qu'il aurait). */
   classement: number | null
   nbSaisonsCompletes: number
+  /** Total de la saison et sa place (null si la saison n'est pas complète). */
+  cumul: number | null
+  classementCumul: number | null
 }
 
 /** Pic, semaine du pic et classement d'une saison, d'après indicateurs-saison.json. */
@@ -78,6 +82,7 @@ export function ficheSaison(
     .filter((i) => i.complete && i.taux100kPic !== null && i.saison !== saison)
     .map((i) => i.taux100kPic as number)
   const pic = ligne?.taux100kPic ?? null
+  const cumul = ligne?.complete ? ligne.cumul100k : null
   return {
     saison,
     pic,
@@ -85,6 +90,9 @@ export function ficheSaison(
     complete: ligne?.complete ?? false,
     classement: pic === null ? null : pics.filter((p) => p > pic).length + 1,
     nbSaisonsCompletes: pics.length + (ligne?.complete ? 1 : 0),
+    cumul,
+    classementCumul:
+      cumul === null ? null : memeSerie.filter((i) => i.complete && (i.cumul100k ?? 0) > cumul).length + 1,
   }
 }
 
@@ -139,8 +147,12 @@ export function dessinerComparateur(
   const largeurUtile = largeur - MARGE.gauche - MARGE.droite
   const hauteurUtile = hauteur - margeHaut - MARGE.bas
 
+  const pointsDe = (saison: string) => points.filter((p) => p.saison === saison).sort((a, b) => a.rang - b.rang)
   const toutes = [courbeA, courbeB, mediane, ...grises.map(([, c]) => c)]
-  const maximum = d3.max(toutes, (c) => d3.max(c, (v) => v ?? undefined)) ?? 1
+  const maximum = Math.max(
+    d3.max(toutes, (c) => d3.max(c, (v) => v ?? undefined)) ?? 1,
+    d3.max([...pointsDe(saisonA), ...pointsDe(saisonB)], (p) => p.taux100kHaut ?? undefined) ?? 1,
+  )
   const x = d3.scaleLinear().domain([0, RANG_MAX]).range([0, largeurUtile])
   const y = d3.scaleLinear().domain([0, maximum * 1.08]).nice().range([hauteurUtile, 0])
 
@@ -165,6 +177,9 @@ export function dessinerComparateur(
     .attr('class', 'trait')
     .style('border-top', (e) => `${e.epaisseur}px ${e.style} ${e.couleur}`)
   elements.append('span').text((e) => e.texte)
+  const legendeIc = legende.append('span').attr('class', 'classe')
+  legendeIc.append('span').attr('class', 'pave').style('background', '#d9e6f7')
+  legendeIc.append('span').text('Incertitude (IC 95 %)')
 
   const svg = d3
     .select(conteneur)
@@ -252,8 +267,26 @@ export function dessinerComparateur(
     })
     .on('click', (_, [saison]) => auChoixComparaison?.(saison))
 
-  // --- Médiane, saisons B puis A (A au-dessus) ---
+  // --- Intervalles de confiance, médiane, saisons B puis A (A au-dessus) ---
   const courbesFixes = zone.append('g').attr('pointer-events', 'none')
+  const bande = d3
+    .area<PointIncidence>()
+    .defined((p) => p.taux100kBas !== null && p.taux100kHaut !== null)
+    .x((p) => x(p.rang))
+    .y0((p) => y(p.taux100kBas as number))
+    .y1((p) => y(p.taux100kHaut as number))
+    .curve(d3.curveMonotoneX)
+  for (const [saison, couleur] of [
+    [saisonB, COULEUR_B],
+    [saisonA, COULEUR_A],
+  ]) {
+    courbesFixes
+      .append('path')
+      .attr('class', 'bande-ic')
+      .attr('d', bande(pointsDe(saison)))
+      .attr('fill', couleur)
+      .attr('fill-opacity', 0.16)
+  }
   courbesFixes
     .append('path')
     .attr('d', ligne(mediane))

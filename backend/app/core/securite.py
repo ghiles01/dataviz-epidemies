@@ -9,12 +9,17 @@ from app.core.config import parametres
 ALGORITHME = "HS256"
 
 
+def _octets(mot_de_passe: str) -> bytes:
+    """bcrypt ne lit que 72 octets et refuse les entrées plus longues : on coupe, à la création comme à la connexion."""
+    return mot_de_passe.encode()[:72]
+
+
 def hacher_mot_de_passe(mot_de_passe: str) -> str:
-    return bcrypt.hashpw(mot_de_passe.encode(), bcrypt.gensalt()).decode()
+    return bcrypt.hashpw(_octets(mot_de_passe), bcrypt.gensalt()).decode()
 
 
 def verifier_mot_de_passe(mot_de_passe: str, empreinte: str) -> bool:
-    return bcrypt.checkpw(mot_de_passe.encode(), empreinte.encode())
+    return bcrypt.checkpw(_octets(mot_de_passe), empreinte.encode())
 
 
 def creer_jeton(utilisateur_id: int, role: str) -> str:

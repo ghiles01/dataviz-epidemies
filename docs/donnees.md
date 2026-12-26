@@ -103,4 +103,5 @@ seuls A sous-typés donnait B dominant 8 saisons sur 17, dont 2014-15, hiver à 
 | `virus-saison.json` | `/api/donnees/virus-saison` | `[{saison, h1n1, h3n2, aNonSousType, b, total, partH1n1, partH3n2, partB, dominant}]` |
 | `souches-vaccinales.json` | `/api/donnees/souches-vaccinales` | `[{saison, sousType, souche}]` |
 | `croisements-saisons.json` | `/api/croisements/saisons` | une ligne par saison complète (grippe, France) : pic, cumul, couvertures, parts des sous-types, `dominant`, `soucheH3n2Changee`, efficacité et intervalle, `apresRupture2020` |
+| `articles.json` | `/api/articles` | copie des articles publiés, faite chaque lundi par `donnees.yml` (ou Run workflow) : le site les affiche même si l'API dort |
 | `regions.geojson` | — | contours des régions (`properties.code`, `properties.nom`) |

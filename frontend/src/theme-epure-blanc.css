@@ -104,4 +104,49 @@ body { background: #fff; }
 }
 
 /* Les liens directs vers une vue s'arrêtent sous l'en-tête fixe, pas derrière */
-.section-vue, .ancre-vue { scroll-margin-top: 72px; }
+.section-vue, .ancre-vue { scroll-margin-top: 112px; }
+
+/* Bleu des textes, liens et boutons : un cran plus foncé que le bleu des graphiques, contraste AA (≥ 4,5:1) */
+:root { --accent: #1f6bc5; }
+.bouton-principal:hover, .bouton-noir:hover:not(:disabled) { background: #184f95; }
+
+/* Explorer : barre des vues, fixe sous l'en-tête */
+.navigation-vues {
+  position: sticky; top: 52px; z-index: 40; display: flex; gap: 4px 24px; margin: -32px 0 32px; overflow-x: auto;
+  background: rgb(255 255 255 / 94%); border-bottom: 1px solid var(--bordure); scrollbar-width: none;
+}
+.navigation-vues button {
+  font: inherit; font-size: 14px; white-space: nowrap; padding: 12px 0 10px; border: 0; border-bottom: 2px solid transparent;
+  background: none; color: var(--texte-secondaire); cursor: pointer;
+}
+.navigation-vues button:hover { color: var(--texte-principal); }
+.navigation-vues button.actif { color: var(--texte-principal); font-weight: 600; border-bottom-color: var(--accent); }
+.navigation-vues button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* Données sous un graphique */
+.donnees-graphique { margin-top: 12px; font-size: 14px; }
+.donnees-graphique summary { cursor: pointer; color: var(--accent); font-weight: 500; width: fit-content; }
+.donnees-graphique summary:focus-visible, .tableau-defilant:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.donnees-graphique .lien-action { margin: 10px 0; }
+.tableau-defilant { max-height: 320px; overflow: auto; border: 1px solid var(--bordure); border-radius: 10px; }
+.tableau-defilant table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.tableau-defilant :is(th, td) { padding: 6px 12px; text-align: left; border-bottom: 1px solid var(--bordure); white-space: nowrap; }
+.tableau-defilant th { position: sticky; top: 0; background: #fff; }
+
+/* Synthèse */
+.titre-axe { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
+.point-plein, .point-creux { width: 8px; height: 8px; border-radius: 50%; border: 2px solid #184f95; }
+.point-plein { background: #184f95; }
+
+@media (max-width: 640px) { .chaine li::after { display: none; } .projet { overflow-wrap: anywhere; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+main.connexion { max-width: none; margin: 0; padding: 0; }
+
+/* Explorer : texte compact, pour que le graphique soit visible sans défiler sur un vidéoprojecteur (1280 × 720) */
+.entete { background: rgb(255 255 255 / 94%); }
+:is(.section-vue, .ancre-vue) > .chapeau { font-size: 16px; line-height: 1.4; max-width: none; margin: 0 0 10px; }
+:is(.section-vue, .ancre-vue) > :is(h1, h2) { margin: 0 0 8px; font-size: 28px; }
+:is(.section-vue, .ancre-vue) > .a-retenir { display: block; max-width: none; margin: 0 0 10px; padding: 10px 14px; font-size: 15px; line-height: 1.4; }
+:is(.section-vue, .ancre-vue) > .a-retenir strong { margin-right: 8px; }
+:is(.section-vue, .ancre-vue) > .controles { margin: 10px 0 12px; }
+@media (max-width: 640px) { .navigation-vues { position: static; margin-top: 0; } }
