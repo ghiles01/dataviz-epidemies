@@ -12,6 +12,7 @@ import {
   lireContoursRegions,
   lireCroisementsSaisons,
   lireIncidence,
+  lireIndicateursSaison,
   lireVaccinationRegions,
   lireVirusSaison,
   lireZones,
@@ -20,11 +21,15 @@ import {
 import type { Maladie } from '../api/types'
 import { dessinerCalendrier } from './calendrier'
 import { dessinerComparateur } from './comparateurSaisons'
+import { dessinerDecembre, preparerDecembre } from './decembre'
+import { dessinerFacteurs, MESURES, type MesureForce, preparerFacteurs } from './facteurs'
 import { dessinerNuage, INDICATEURS_COUVERTURE, type IndicateurCouverture } from './nuageCroisement'
+import { dessinerRegions, MESURES_REGIONS, type MesureRegion, preparerRegions } from './regions'
 import { creerLienSurvol } from './survolLie'
+import { dessinerTotaux, preparerTotaux } from './totaux'
 import { dessinerVirusVaccin, preparerVirusVaccin } from './virusVaccin'
 
-export type TypeGraphique = 'calendrier' | 'comparateur' | 'nuage_croisement' | 'virus_vaccin'
+export type TypeGraphique = 'calendrier' | 'comparateur' | 'nuage_croisement' | 'virus_vaccin' | 'facteurs' | 'totaux' | 'regions' | 'decembre'
 
 export interface ConfigCalendrier {
   maladie: Maladie
@@ -44,12 +49,23 @@ export interface ConfigNuage {
   saison: string
 }
 export type ConfigVirusVaccin = Record<string, never>
+export interface ConfigRegions {
+  maladie: Maladie
+  mesure: MesureRegion
+}
+export interface ConfigFacteurs {
+  mesure: MesureForce
+}
 
 export interface ConfigsGraphiques {
   calendrier: ConfigCalendrier
   comparateur: ConfigComparateur
   nuage_croisement: ConfigNuage
   virus_vaccin: ConfigVirusVaccin
+  facteurs: ConfigFacteurs
+  totaux: ConfigCalendrier
+  regions: ConfigRegions
+  decembre: Record<string, never>
 }
 
 /** Fonction de dessin prête à l'emploi (données déjà chargées), à passer à <D3Graphique>. */
@@ -145,11 +161,59 @@ const virusVaccin: Entree<ConfigVirusVaccin> = {
   },
 }
 
+const facteurs: Entree<ConfigFacteurs> = {
+  libelle: 'Synthèse',
+  lireConfig: (b) => ({ mesure: b.mesure === 'cumul' ? 'cumul' : 'pic' }),
+  decrire: (c) => `Synthèse · 4 facteurs · ${MESURES[c.mesure].nom.toLowerCase()} · France`,
+  async preparer(c) {
+    const [lignes, indicateurs] = await Promise.all([lireCroisementsSaisons(), lireIndicateursSaison()])
+    const hivers = preparerFacteurs(lignes, indicateurs)
+    return (div) => dessinerFacteurs(div, hivers, c)
+  },
+}
+
+const totaux: Entree<ConfigCalendrier> = {
+  libelle: 'Avant et après le Covid',
+  lireConfig: calendrier.lireConfig,
+  decrire: (c) => `Total par saison · ${nomMaladie(c.maladie)} · ${texteZone(c)}`,
+  async preparer(c) {
+    const serie = preparerTotaux(await lireIndicateursSaison(), c.maladie, c.zone)
+    return (div) => dessinerTotaux(div, serie)
+  },
+}
+
+const regions: Entree<ConfigRegions> = {
+  libelle: 'Régions',
+  lireConfig: (b) => ({ maladie: maladie(b), mesure: b.mesure === 'niveau' ? 'niveau' : 'avance' }),
+  decrire: (c) => `${MESURES_REGIONS[c.mesure]} · ${nomMaladie(c.maladie)} · 13 régions`,
+  async preparer(c) {
+    const [incidence, zones, indicateurs] = await Promise.all([lireIncidence(c.maladie), lireZones(), lireIndicateursSaison()])
+    const completes = new Set(indicateurs.filter((i) => i.maladie === c.maladie && i.zone === 'FR' && i.complete).map((i) => i.saison))
+    const lignes = preparerRegions(incidence, new Map(zones.map((z) => [z.code, z.nom])), c.mesure, completes)
+    return (div) => dessinerRegions(div, lignes, { mesure: c.mesure })
+  },
+}
+
+const decembre: Entree<Record<string, never>> = {
+  libelle: 'Prévoir en décembre',
+  lireConfig: () => ({}),
+  decrire: () => 'Niveau de décembre et pic final · grippe · France',
+  async preparer() {
+    const [incidence, indicateurs] = await Promise.all([lireIncidence('grippe'), lireIndicateursSaison()])
+    const donnees = preparerDecembre(incidence.zones.FR ?? [], indicateurs)
+    return (div) => dessinerDecembre(div, donnees)
+  },
+}
+
 export const REGISTRE: { [T in TypeGraphique]: Entree<ConfigsGraphiques[T]> } = {
   calendrier,
   comparateur,
   nuage_croisement: nuage,
   virus_vaccin: virusVaccin,
+  facteurs,
+  totaux,
+  regions,
+  decembre,
 }
 
 export function estTypeGraphique(type: string): type is TypeGraphique {

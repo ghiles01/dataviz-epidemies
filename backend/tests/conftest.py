@@ -5,6 +5,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from app.core import tentatives
 from app.db.modeles import Base
 from app.db.session import obtenir_session
 from app.main import app
@@ -20,6 +21,7 @@ def session():
 
 @pytest.fixture
 def client(session):
+    tentatives.oublier()
     app.dependency_overrides[obtenir_session] = lambda: session
     with TestClient(app) as c:
         yield c

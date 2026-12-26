@@ -13,11 +13,21 @@ import TableauDeBord from './pages/TableauDeBord'
 // Le détail d'un article embarque le moteur Markdown : il n'est téléchargé qu'à l'ouverture d'un article.
 const ArticleDetail = lazy(() => import('./pages/ArticleDetail'))
 
+const TITRES: Record<string, string> = {
+  '/explorer': 'Explorer',
+  '/articles': 'Articles',
+  '/projet': 'Le projet',
+  '/tableau-de-bord': 'Tableau de bord',
+  '/connexion': 'Connexion',
+}
+
 export default function App() {
   // Chaque nouvelle page s'ouvre en haut (sinon le navigateur garde la position de la page précédente).
   const { pathname, search } = useLocation()
   useEffect(() => {
     window.scrollTo(0, 0)
+    const titre = TITRES[pathname]
+    document.title = `${titre ? `${titre} · ` : ''}40 ans d'épidémies en France`
   }, [pathname])
   const { utilisateur, deconnexion } = useAuth()
   const navigate = useNavigate()

@@ -3,7 +3,7 @@
  * Chaque fonction passe par lirePublic : API si elle est configurée, copie JSON sinon, avec cache.
  */
 import { API_CONFIGUREE } from '../config'
-import { appelApi, lireFichier, lirePublic } from './client'
+import { appelApi, ErreurApi, lireFichier, lirePublic, premierRepondant } from './client'
 import type {
   Article,
   ContoursRegions,
@@ -69,5 +69,18 @@ export async function lireArticlesPublies(): Promise<Article[]> {
 
 /** Un article publié (erreur 404 s'il n'existe pas ou n'est pas publié ; erreur 0 sans API). */
 export function lireArticlePublie(id: number): Promise<Article> {
-  return appelApi<Article>(`/api/articles/${id}`)
+  // La copie de secours est la liste complète : on y cherche l'article. Une réponse 404 de l'API fait foi.
+  const api = appelApi<Article>(`/api/articles/${id}`).catch((e: unknown) => {
+    if (e instanceof ErreurApi && e.statut === 404) return null
+    throw e
+  })
+  const copie = async () => {
+    const article = (await lireFichier<Article[]>('articles.json')).find((a) => a.id === id)
+    if (!article) throw new Error('Article absent de la copie de secours')
+    return article
+  }
+  return premierRepondant<Article | null>(api, copie).then((article) => {
+    if (!article) throw new ErreurApi(404, 'Article introuvable')
+    return article
+  })
 }

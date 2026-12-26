@@ -1,5 +1,5 @@
 /** Visualisations publiques, liées entre elles : calendrier des épidémies (maquette 1), comparateur
- *  de saisons (maquette 2), vaccination par région (maquette 3) et virus et vaccin (maquette 4).
+ *  de saisons (maquette 2), vaccination par région (maquette 3), virus et vaccin (maquette 4) et synthèse.
  *  Un clic sur une ligne du calendrier ouvre la saison dans le comparateur. */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
@@ -21,6 +21,11 @@ import { formatEntier } from '../charts/format'
 import ARetenir from './explorer/ARetenir'
 import CopierLien from './explorer/CopierLien'
 import { resumeCalendrier, resumeComparateur } from './explorer/resumes'
+import DonneesGraphique from './explorer/DonneesGraphique'
+import NavigationVues from './explorer/NavigationVues'
+import VueCovid from './explorer/VueCovid'
+import VueRegions from './explorer/VueRegions'
+import VueFacteurs from './explorer/VueFacteurs'
 import VueVaccination from './explorer/VueVaccination'
 import VueVirusVaccin from './explorer/VueVirusVaccin'
 
@@ -166,6 +171,7 @@ export default function Explorer() {
 
   return (
     <>
+      <NavigationVues />
       <section id="calendrier" className="ancre-vue">
         <h1>Calendrier des épidémies</h1>
         <p className="chapeau">
@@ -202,6 +208,15 @@ export default function Explorer() {
             </p>
           )}
         </div>
+        {!etat && (
+          <DonneesGraphique
+            fichier={`saisons-${maladie}-${codeZone}`}
+            colonnes={['Hiver', 'Pic', 'Moment du pic', 'Total de la saison', 'Saison complète']}
+            lignes={indicateurs
+              .filter((i) => i.maladie === maladie && i.zone === codeZone)
+              .map((i) => [i.saison, i.taux100kPic, i.rangPic === null ? null : momentDuRang(i.rangPic), i.cumul100k, i.complete ? 'oui' : 'non'])}
+          />
+        )}
         {!etat && (
           <EnregistrerAnalyse
             typeGraphique="calendrier"
@@ -256,7 +271,7 @@ export default function Explorer() {
             {!etat && (
               <p className="note-graphique">
                 Courbes alignées sur la semaine de la saison (semaine 1 = semaine 35, fin août). Médiane : hivers 2000-01
-                à 2019-20.
+                à 2019-20. Un hiver peut avoir un pic modéré mais durer longtemps : d'où les deux classements.
                 {rupture && ` ${NOTE_RUPTURE}`}
                 <br />
                 {SOURCE}
@@ -285,8 +300,12 @@ export default function Explorer() {
                         <p className="fiche-classement">
                           {f.complete ? (
                             <>
-                              Classement : <strong>{ordinal(f.classement)}</strong> sur {f.nbSaisonsCompletes} hivers,
-                              du plus fort au plus faible
+                              <strong>{ordinal(f.classement)}</strong> sur {f.nbSaisonsCompletes} hivers par le pic
+                              {f.classementCumul !== null && (
+                                <>
+                                  , <strong>{ordinal(f.classementCumul)}</strong> par le total de la saison
+                                </>
+                              )}
                             </>
                           ) : (
                             <>
@@ -304,6 +323,15 @@ export default function Explorer() {
           </div>
         </div>
         {!etat && (
+          <DonneesGraphique
+            fichier={`${maladie}-${codeZone}-${saisonA}-${saisonB}`}
+            colonnes={['Hiver', 'Semaine', 'Cas pour 100 000 hab.', 'IC 95 % bas', 'IC 95 % haut']}
+            lignes={points
+              .filter((p) => p.saison === saisonA || p.saison === saisonB)
+              .map((p) => [p.saison, `${Math.floor(p.semaine / 100)} s${p.semaine % 100}`, p.taux100k, p.taux100kBas, p.taux100kHaut])}
+          />
+        )}
+        {!etat && (
           <EnregistrerAnalyse
             typeGraphique="comparateur"
             config={{ maladie, zone: codeZone, nomZone: zone.nom, saisonA, saisonB }}
@@ -312,9 +340,15 @@ export default function Explorer() {
         )}
       </section>
 
+      <VueCovid />
+
+      <VueRegions />
+
       <VueVaccination />
 
       <VueVirusVaccin />
+
+      <VueFacteurs />
     </>
   )
 }

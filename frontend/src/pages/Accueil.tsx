@@ -1,4 +1,4 @@
-/** Page d'accueil, volontairement courte (un écran) : la question, trois chiffres, trois pistes vers les vues.
+/** Page d'accueil, volontairement courte (un écran) : la question, trois chiffres, trois pistes et la synthèse.
  *  Le public, les limites et les sources sont sur la page « Le projet ». */
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -23,6 +23,11 @@ const PISTES = [
     ancre: 'virus-vaccin',
     titre: 'Le virus et le vaccin',
     texte: 'Les plus gros hivers récents sont dominés par H3N2, parfois avec un vaccin mal adapté.',
+  },
+  {
+    ancre: 'facteurs',
+    titre: 'La synthèse',
+    texte: 'Virus, vaccin, vaccination, moment du pic : aucun ne suffit, pris seul, à expliquer un hiver.',
   },
 ]
 
@@ -89,7 +94,7 @@ export default function Accueil() {
       )}
 
       <section>
-        <h2>Trois pistes</h2>
+        <h2>Trois pistes, une réponse</h2>
         <ul className="pistes">
           {PISTES.map((p) => (
             <li key={p.ancre}>
