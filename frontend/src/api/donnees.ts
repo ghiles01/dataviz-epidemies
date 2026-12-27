@@ -57,23 +57,30 @@ export function lireContoursRegions(): Promise<ContoursRegions> {
   return lireFichier('regions.geojson')
 }
 
-/** Articles publiés. Ils n'existent que dans l'API : sans API (GitHub Pages), la liste est vide. */
-export async function lireArticlesPublies(): Promise<Article[]> {
+/**
+ * Articles publiés. La copie de secours s'affiche si l'API tarde, puis `surMiseAJour` reçoit la liste de l'API dès
+ * qu'elle répond : un article caché ou supprimé depuis la dernière copie disparaît alors de la page.
+ * Pas de mise en mémoire : après une publication, la page montre tout de suite la nouvelle liste.
+ */
+export async function lireArticlesPublies(surMiseAJour?: (articles: Article[]) => void): Promise<Article[]> {
   if (!API_CONFIGUREE) return []
+  const api = appelApi<Article[]>('/api/articles')
+  if (surMiseAJour) api.then(surMiseAJour, () => {})
   try {
-    return await lirePublic<Article[]>('/api/articles', 'articles.json')
+    return await premierRepondant(api, () => lireFichier<Article[]>('articles.json'))
   } catch {
     return []
   }
 }
 
 /** Un article publié (erreur 404 s'il n'existe pas ou n'est pas publié ; erreur 0 sans API). */
-export function lireArticlePublie(id: number): Promise<Article> {
+export function lireArticlePublie(id: number, surMiseAJour?: (article: Article | null) => void): Promise<Article> {
   // La copie de secours est la liste complète : on y cherche l'article. Une réponse 404 de l'API fait foi.
   const api = appelApi<Article>(`/api/articles/${id}`).catch((e: unknown) => {
     if (e instanceof ErreurApi && e.statut === 404) return null
     throw e
   })
+  if (surMiseAJour) api.then(surMiseAJour, () => {})
   const copie = async () => {
     const article = (await lireFichier<Article[]>('articles.json')).find((a) => a.id === id)
     if (!article) throw new Error('Article absent de la copie de secours')

@@ -7,11 +7,15 @@
  *   en D3 à partir de l'analyse choisie (charts/registre.ts) ;
  * - à droite, pour un admin, les articles soumis à valider (publier, ou refuser avec un commentaire).
  * Circuit d'un article : brouillon → soumis → publié ou refusé (un article refusé modifié redevient brouillon).
+ * Un admin gère tous les articles : il publie directement, modifie un article en ligne, le cache (retiré du site sans
+ * rien perdre), le publie de nouveau ou le supprime. « Aperçu » montre l'article comme sur le site.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import GraphiqueAnalyse from '../analyses/GraphiqueAnalyse'
+import VueArticle from '../articles/VueArticle'
 import {
+  cacherArticle,
   creerArticle,
   lireAnalyses,
   lireMesArticles,
@@ -23,6 +27,7 @@ import {
   supprimerArticle,
 } from '../api/redaction'
 import type { Analyse, Article, StatutArticle } from '../api/types'
+import { segmenterTexte } from '../articles/segments'
 import { useAuth } from '../auth/useAuth'
 import { decrireAnalyse } from '../charts/registre'
 import { API_CONFIGUREE } from '../config'
@@ -41,7 +46,17 @@ interface Brouillon {
   /** Analyse liée telle que renvoyée avec l'article (utile quand elle n'est pas dans « Mes analyses »). */
   analyse: Analyse | null
   auteurNom: string | null
+  /** Graphiques renvoyés avec l'article (pour l'aperçu, quand ils ne sont pas dans « Mes analyses »). */
+  analyses: Analyse[]
 }
+
+type Filtre = 'tous' | 'publies' | 'caches' | 'preparation'
+const FILTRES: { code: Filtre; nom: string; garder: (a: Article) => boolean }[] = [
+  { code: 'tous', nom: 'Tous', garder: () => true },
+  { code: 'publies', nom: 'Publiés', garder: (a) => a.statut === 'publie' },
+  { code: 'caches', nom: 'Cachés', garder: (a) => a.statut === 'cache' },
+  { code: 'preparation', nom: 'En préparation', garder: (a) => !['publie', 'cache'].includes(a.statut) },
+]
 
 const VIDE: Brouillon = {
   id: null,
@@ -53,6 +68,7 @@ const VIDE: Brouillon = {
   commentaireAdmin: null,
   analyse: null,
   auteurNom: null,
+  analyses: [],
 }
 
 function depuisArticle(a: Article): Brouillon {
@@ -66,6 +82,7 @@ function depuisArticle(a: Article): Brouillon {
     commentaireAdmin: a.commentaireAdmin,
     analyse: a.analyse,
     auteurNom: a.auteurNom,
+    analyses: a.analyses ?? [],
   }
 }
 
@@ -110,14 +127,18 @@ export default function TableauDeBord() {
     }
   }, [jeton])
 
-  // Un admin voit tous les articles : sa liste de gauche ne montre que les siens, la validation le reste.
+  // L'API donne à un analyste ses articles, à un admin tous les articles.
   const mesArticles = useMemo(
-    () => (articles ?? []).filter((a) => a.auteurId === utilisateur?.id),
-    [articles, utilisateur],
+    () => (articles ?? []).filter((a) => estAdmin || a.auteurId === utilisateur?.id),
+    [articles, estAdmin, utilisateur],
   )
+  const [filtre, setFiltre] = useState<Filtre>('tous')
+  const [apercu, setApercu] = useState(false)
+  const articlesFiltres = mesArticles.filter(FILTRES.find((f) => f.code === filtre)?.garder ?? (() => true))
   const aValider = useMemo(() => (articles ?? []).filter((a) => a.statut === 'soumis'), [articles])
 
-  const modifiable = brouillon.statut === null || brouillon.statut === 'brouillon' || brouillon.statut === 'refuse'
+  const enLigneOuCache = brouillon.statut === 'publie' || brouillon.statut === 'cache'
+  const modifiable = estAdmin || brouillon.statut === null || brouillon.statut === 'brouillon' || brouillon.statut === 'refuse'
   const analyseInseree =
     (analyses ?? []).find((a) => a.id === brouillon.analyseId) ??
     (brouillon.analyse?.id === brouillon.analyseId ? brouillon.analyse : null)
@@ -149,6 +170,7 @@ export default function TableauDeBord() {
   function ouvrir(article: Article | null) {
     setBrouillon(article ? depuisArticle(article) : VIDE)
     setRetour(null)
+    setApercu(false)
   }
 
   /** Enregistre le brouillon (création ou modification) et renvoie l'article à jour. */
@@ -184,7 +206,28 @@ export default function TableauDeBord() {
     }
   }
 
-  const enregistrerBrouillon = () => action(async () => ((await enregistrer()) ? 'Brouillon enregistré.' : null))
+  const enregistrerBrouillon = () =>
+    action(async () => {
+      const article = await enregistrer()
+      if (!article) return null
+      return article.statut === 'publie' ? 'Modifications en ligne.' : 'Article enregistré.'
+    })
+  /** Admin : enregistre ce qui est dans l'éditeur, puis met en ligne. */
+  const publierBrouillon = () =>
+    action(async () => {
+      const article = await enregistrer()
+      if (!article || !jeton) return null
+      setBrouillon(depuisArticle(await publierArticle(jeton, article.id)))
+      return 'Article publié sur le site.'
+    })
+  const cacher = (article: { id: number; titre: string }) =>
+    action(async () => {
+      if (!jeton) return null
+      const cache = await cacherArticle(jeton, article.id)
+      // Garder le texte en cours de modification dans l'éditeur.
+      if (brouillon.id === cache.id) setBrouillon((b) => ({ ...b, statut: cache.statut }))
+      return `« ${cache.titre} » n'est plus sur le site. Rien n'est supprimé.`
+    })
   const soumettre = () =>
     action(async () => {
       const article = await enregistrer()
@@ -195,7 +238,7 @@ export default function TableauDeBord() {
   const supprimer = () =>
     action(async () => {
       if (!jeton || brouillon.id === null) return null
-      if (!window.confirm(`Supprimer l'article « ${brouillon.titre} » ?`)) return null
+      if (!window.confirm(`Supprimer définitivement l'article « ${brouillon.titre} » ? Pour le retirer du site sans le perdre, utilisez plutôt « Cacher ».`)) return null
       await supprimerArticle(jeton, brouillon.id)
       setBrouillon(VIDE)
       return 'Article supprimé.'
@@ -212,7 +255,7 @@ export default function TableauDeBord() {
     action(async () => {
       if (!jeton) return null
       const publie = await publierArticle(jeton, article.id)
-      if (brouillon.id === publie.id) setBrouillon(depuisArticle(publie))
+      if (brouillon.id === publie.id) setBrouillon((b) => ({ ...b, statut: publie.statut, commentaireAdmin: null }))
       return `« ${publie.titre} » est publié sur le site.`
     })
   const refuser = (article: Article, commentaire: string) =>
@@ -222,6 +265,26 @@ export default function TableauDeBord() {
       if (brouillon.id === refuse.id) setBrouillon(depuisArticle(refuse))
       return `« ${refuse.titre} » est renvoyé à son auteur.`
     })
+
+  // Article fabriqué à partir de l'éditeur, avec ses graphiques dans l'ordre du texte.
+  const connues = [...(analyses ?? []), ...brouillon.analyses, ...(brouillon.analyse ? [brouillon.analyse] : [])]
+  const ids = [brouillon.analyseId, ...segmenterTexte(brouillon.texte).flatMap((x) => (x.type === 'graphique' ? [x.id] : []))]
+  const articleApercu: Article = {
+    id: brouillon.id ?? 0,
+    titre: brouillon.titre || 'Sans titre',
+    chapeau: brouillon.chapeau,
+    texte: brouillon.texte,
+    statut: brouillon.statut ?? 'brouillon',
+    analyseId: brouillon.analyseId,
+    analyse: analyseInseree,
+    analyses: [...new Set(ids)].flatMap((id) => connues.find((a) => a.id === id) ?? []),
+    auteurId: 0,
+    auteurNom: brouillon.auteurNom ?? utilisateur?.nom ?? '',
+    commentaireAdmin: null,
+    creeLe: '',
+    modifieLe: '',
+    publieLe: null,
+  }
 
   if (!API_CONFIGUREE)
     return (
@@ -237,6 +300,49 @@ export default function TableauDeBord() {
       <div className="tdb-colonne">
         <div className="tdb-carte">
           <div className="tdb-carte-titre">
+            <h2>Articles</h2>
+            <button type="button" className="lien-action" onClick={() => ouvrir(null)}>
+              + Nouveau
+            </button>
+          </div>
+          {mesArticles.length > 0 && (
+            <select className="tdb-filtre" aria-label="Filtrer les articles" value={filtre} onChange={(e) => setFiltre(e.target.value as Filtre)}>
+              {FILTRES.map((f) => (
+                <option key={f.code} value={f.code}>
+                  {f.nom} ({mesArticles.filter((a) => f.garder(a)).length})
+                </option>
+              ))}
+            </select>
+          )}
+          {articles !== null && articlesFiltres.length === 0 && <p className="tdb-vide">Aucun article ici.</p>}
+          <ul className="tdb-liste">
+            {articlesFiltres.map((a) => (
+              <li key={a.id} className={a.id === brouillon.id ? 'choisi' : ''}>
+                <button type="button" className="tdb-element" onClick={() => ouvrir(a)}>
+                  <span className="tdb-element-titre">{a.titre}</span>
+                  <span className="tdb-element-detail">
+                    <PastilleStatut statut={a.statut} />
+                    {a.auteurId !== utilisateur?.id && ` par ${a.auteurNom}`}
+                  </span>
+                </button>
+                {estAdmin && (a.statut === 'publie' || a.statut === 'cache') && (
+                  <button
+                    type="button"
+                    className="tdb-inserer"
+                    disabled={enCours}
+                    aria-label={`${a.statut === 'publie' ? 'Cacher' : 'Publier'} l'article ${a.titre}`}
+                    onClick={() => (a.statut === 'publie' ? cacher(a) : publier(a))}
+                  >
+                    {a.statut === 'publie' ? 'Cacher' : 'Publier'}
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="tdb-carte">
+          <div className="tdb-carte-titre">
             <h2>Mes analyses</h2>
             <Link to="/explorer" className="lien-action">
               + Nouvelle
@@ -250,7 +356,7 @@ export default function TableauDeBord() {
               analyse ».
             </p>
           )}
-          <ul className="tdb-liste">
+          <ul className="tdb-liste tdb-liste-analyses">
             {(analyses ?? []).map((a) => (
               <li key={a.id} className={a.id === brouillon.analyseId ? 'choisi' : ''}>
                 <button
@@ -287,25 +393,7 @@ export default function TableauDeBord() {
           </ul>
         </div>
 
-        <div className="tdb-carte">
-          <div className="tdb-carte-titre">
-            <h2>Articles</h2>
-            <button type="button" className="lien-action" onClick={() => ouvrir(null)}>
-              + Nouveau
-            </button>
-          </div>
-          {articles !== null && mesArticles.length === 0 && <p className="tdb-vide">Aucun article pour l'instant.</p>}
-          <ul className="tdb-liste">
-            {mesArticles.map((a) => (
-              <li key={a.id} className={a.id === brouillon.id ? 'choisi' : ''}>
-                <button type="button" className="tdb-element tdb-element-article" onClick={() => ouvrir(a)}>
-                  <span className="tdb-element-titre">{a.titre}</span>
-                  <PastilleStatut statut={a.statut} />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
+
       </div>
 
       {/* --- Colonne centrale : rédaction --- */}
@@ -319,7 +407,12 @@ export default function TableauDeBord() {
               <PastilleStatut statut={brouillon.statut} />
               {brouillon.auteurNom && brouillon.auteurNom !== utilisateur?.nom && <span>par {brouillon.auteurNom}</span>}
               {brouillon.statut === 'soumis' && <span>En attente de validation par un administrateur.</span>}
-              {brouillon.statut === 'publie' && <span>Visible sur le site public.</span>}
+              {brouillon.statut === 'publie' && (
+                <span>
+                  Visible sur le site : <Link to={`/articles/${brouillon.id}`}>voir l’article</Link>
+                </span>
+              )}
+              {brouillon.statut === 'cache' && <span>Retiré du site, conservé ici.</span>}
             </div>
           )}
           {brouillon.statut === 'refuse' && brouillon.commentaireAdmin && (
@@ -399,11 +492,31 @@ export default function TableauDeBord() {
             {modifiable && (
               <>
                 <button type="button" className="bouton-secondaire" disabled={enCours} onClick={enregistrerBrouillon}>
-                  Enregistrer le brouillon
+                  {enLigneOuCache ? 'Enregistrer les modifications' : 'Enregistrer le brouillon'}
                 </button>
-                <button type="button" className="bouton-noir" disabled={enCours} onClick={soumettre}>
-                  Soumettre pour validation
+                <button type="button" className="bouton-secondaire" aria-pressed={apercu} onClick={() => setApercu((v) => !v)}>
+                  {apercu ? 'Fermer l’aperçu' : 'Aperçu'}
                 </button>
+                {!estAdmin && (
+                  <button type="button" className="bouton-noir" disabled={enCours} onClick={soumettre}>
+                    Soumettre pour validation
+                  </button>
+                )}
+                {estAdmin && brouillon.statut !== 'publie' && (
+                  <button type="button" className="bouton-noir" disabled={enCours} onClick={publierBrouillon}>
+                    {brouillon.statut === 'cache' ? 'Publier de nouveau' : 'Publier'}
+                  </button>
+                )}
+                {estAdmin && brouillon.statut === 'publie' && brouillon.id !== null && (
+                  <button
+                    type="button"
+                    className="bouton-secondaire"
+                    disabled={enCours}
+                    onClick={() => cacher({ id: brouillon.id as number, titre: brouillon.titre })}
+                  >
+                    Cacher du site
+                  </button>
+                )}
               </>
             )}
             {brouillon.id !== null && (brouillon.statut !== 'publie' || estAdmin) && (
@@ -418,6 +531,12 @@ export default function TableauDeBord() {
             </p>
           )}
         </div>
+        {apercu && (
+          <div className="tdb-carte tdb-apercu">
+            <p className="tdb-aide">Aperçu : l'article tel que les lecteurs le verront (non enregistré tant que vous ne cliquez pas sur Enregistrer).</p>
+            <VueArticle article={articleApercu} uneColonne />
+          </div>
+        )}
       </section>
 
       {/* --- Colonne droite : validation et comptes (admin), ou rappel du circuit --- */}

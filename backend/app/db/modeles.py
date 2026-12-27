@@ -150,7 +150,7 @@ class Article(Base):
     texte: Mapped[str] = mapped_column(Text, default="")      # Markdown
     analyse_id: Mapped[int | None] = mapped_column(ForeignKey("analyse.id"))
     auteur_id: Mapped[int] = mapped_column(ForeignKey("utilisateur.id"))
-    statut: Mapped[str] = mapped_column(String(10), default="brouillon", index=True)  # brouillon | soumis | publie | refuse
+    statut: Mapped[str] = mapped_column(String(10), default="brouillon", index=True)  # brouillon | soumis | publie | refuse | cache
     commentaire_admin: Mapped[str | None] = mapped_column(Text)
     cree_le: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=maintenant)
     modifie_le: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=maintenant, onupdate=maintenant)

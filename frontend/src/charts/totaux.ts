@@ -52,7 +52,7 @@ export function comparerPeriodes(totaux: TotalSaison[]) {
   }
 }
 
-const MARGE = { haut: 16, droite: 12, bas: 30, gauche: 52 }
+const MARGE = { haut: 16, droite: 24, bas: 30, gauche: 52 }
 
 export function dessinerTotaux(conteneur: HTMLElement, totaux: TotalSaison[]): () => void {
   const largeur = Math.max(conteneur.clientWidth, 320)

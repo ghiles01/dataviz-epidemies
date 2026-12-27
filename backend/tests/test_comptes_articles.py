@@ -57,7 +57,6 @@ def test_cycle_de_vie_article(client, session):
     assert art["statut"] == "brouillon" and art["auteurNom"] == "Ana"
     assert client.get("/api/articles").json() == []                                  # rien de public
 
-    assert client.post(f"{url}/publier", headers=admin).status_code == 409           # pas encore soumis
     assert client.post(f"{url}/soumettre", headers=ana).json()["statut"] == "soumis"
     assert client.patch(url, json={"titre": "X"}, headers=ana).status_code == 409    # figé une fois soumis
     assert client.post(f"{url}/publier", headers=ana).status_code == 403             # seul un admin publie
@@ -118,3 +117,25 @@ def test_article_sans_graphique():
     from app.services.articles import ids_inseres
     assert ids_inseres("Le [graphique:3] au milieu d'une phrase ne compte pas") == []
     assert ids_inseres("a\n  [graphique: 7]  \nb\n[graphique:7]\n[graphique:2]") == [7, 2]
+
+
+def test_admin_cache_modifie_et_republie(client, session):
+    """Un admin publie sans « soumis », gère l'article d'un autre, le cache et le republie à la même date."""
+    creer_comptes(session)
+    ana, admin = entete(client, "ana@exemple.fr", "motdepasse-ana"), entete(client, "admin@exemple.fr", "motdepasse-admin")
+    art = client.post("/api/redaction/articles", json={"titre": "Test"}, headers=ana).json()
+    url, public = f"/api/redaction/articles/{art['id']}", f"/api/articles/{art['id']}"
+    date = client.post(f"{url}/publier", headers=admin).json()["publieLe"]
+
+    assert client.patch(url, json={"titre": "Corrigé"}, headers=ana).status_code == 409
+    assert client.patch(url, json={"titre": "Corrigé"}, headers=admin).json()["statut"] == "publie"
+    assert client.get(public).json()["titre"] == "Corrigé"                           # modifié en ligne
+
+    assert client.post(f"{url}/cacher", headers=ana).status_code == 403
+    assert client.post(f"{url}/cacher", headers=admin).json()["statut"] == "cache"
+    assert client.post(f"{url}/cacher", headers=admin).status_code == 409            # déjà caché
+    assert client.get(public).status_code == 404 and client.get("/api/articles").json() == []
+    assert client.patch(url, json={"chapeau": "C"}, headers=admin).json()["statut"] == "cache"
+
+    republie = client.post(f"{url}/publier", headers=admin).json()
+    assert republie["statut"] == "publie" and republie["publieLe"][:19] == date[:19]

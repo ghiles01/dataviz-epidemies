@@ -66,7 +66,7 @@ export function creerArticle(jeton: string, contenu: ContenuArticle): Promise<Ar
   return appelApi('/api/redaction/articles', { methode: 'POST', corps: contenu, jeton })
 }
 
-/** Modifie un brouillon ou un article refusé (qui redevient brouillon). */
+/** Modifie un brouillon ou un article refusé (qui redevient brouillon) ; un admin modifie tous les articles. */
 export function modifierArticle(jeton: string, id: number, contenu: ContenuArticle): Promise<Article> {
   return appelApi(`/api/redaction/articles/${id}`, { methode: 'PATCH', corps: contenu, jeton })
 }
@@ -82,6 +82,11 @@ export function soumettreArticle(jeton: string, id: number): Promise<Article> {
 /** Admin seulement. */
 export function publierArticle(jeton: string, id: number): Promise<Article> {
   return appelApi(`/api/redaction/articles/${id}/publier`, { methode: 'POST', jeton })
+}
+
+/** Admin seulement : retire un article du site sans le supprimer. */
+export function cacherArticle(jeton: string, id: number): Promise<Article> {
+  return appelApi(`/api/redaction/articles/${id}/cacher`, { methode: 'POST', jeton })
 }
 
 /** Admin seulement ; le commentaire est montré à l'auteur. */

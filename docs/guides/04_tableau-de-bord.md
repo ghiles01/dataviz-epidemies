@@ -31,6 +31,7 @@ Trois colonnes :
   | `soumis` | ⏳ Soumis |
   | `publie` | ✓ Publié |
   | `refuse` | × Refusé |
+  | `cache` | ○ Caché (retiré du site, conservé ici) |
 
 - **au centre**, la rédaction : titre « Rédiger un article » (ou « Modifier l'article », « Lire l'article »
   quand il n'est plus modifiable), puis :
@@ -42,15 +43,25 @@ Trois colonnes :
     le texte), et **Supprimer** pour un article déjà enregistré (un article publié : admin seulement) ;
   - au-dessus du formulaire, la pastille de l'article ouvert ; s'il a été refusé, le commentaire de
     l'administrateur et « Modifiez l'article puis soumettez-le de nouveau. »
-  - Un article soumis ou publié est en lecture seule.
+  - Pour un analyste, un article soumis, publié ou caché est en lecture seule. Un admin peut tout modifier.
+  - **Aperçu** montre l'article comme sur le site (`articles/VueArticle.tsx`), sans rien enregistrer.
 - **à droite** :
   - pour un **admin**, la carte **Validation (admin)** : chaque article soumis (« titre » — soumis par …),
     un champ « Commentaire pour l'auteur… », les boutons **✓ Publier** et **× Refuser** ; refuser demande un
     commentaire (bouton désactivé tant qu'il est vide). Un clic sur le titre ouvre l'article au centre ;
   - pour un **analyste**, un rappel du **circuit d'un article** avec les quatre pastilles.
 
-Un admin voit tous les articles : sa liste de gauche ne montre que les siens, les autres arrivent dans la
-carte de validation quand ils sont soumis.
+## Gérer les articles (admin)
+
+La liste de gauche montre **tous** les articles, avec leur auteur et un filtre (Tous, Publiés, Cachés, En préparation).
+
+| Je veux… | Bouton |
+|---|---|
+| préparer un article | **+ Nouveau**, puis **Enregistrer le brouillon** |
+| le mettre en ligne | **Publier** (sans passer par « Soumettre ») |
+| corriger un article en ligne | l'ouvrir, puis **Enregistrer les modifications** : visible aussitôt |
+| le retirer sans le perdre | **Cacher** (liste) ou **Cacher du site** ; **Publier de nouveau** le remet à sa date d'origine |
+| l'effacer pour toujours | **Supprimer** |
 
 ## Petits écrans
 
@@ -71,14 +82,15 @@ Toutes demandent le jeton de l'utilisateur connecté (`Authorization: Bearer …
 | `DELETE /api/analyses/{id}` | Supprimer une analyse (403 si elle appartient à un autre compte) |
 | `GET /api/redaction/articles` | Mes articles ; pour un admin, tous (`?statut=soumis` : ceux à valider) |
 | `POST /api/redaction/articles` | Créer un article `{ titre, chapeau, texte, analyseId }`, en brouillon |
-| `PATCH /api/redaction/articles/{id}` | Modifier un brouillon ou un article refusé (qui redevient brouillon) |
+| `PATCH /api/redaction/articles/{id}` | Modifier un brouillon ou un article refusé (qui redevient brouillon) ; tous pour un admin |
 | `DELETE /api/redaction/articles/{id}` | Supprimer (un article publié : admin seulement) |
 | `POST /api/redaction/articles/{id}/soumettre` | brouillon → soumis |
-| `POST /api/redaction/articles/{id}/publier` | soumis → publié (admin) |
+| `POST /api/redaction/articles/{id}/publier` | brouillon, soumis, refusé ou caché → publié (admin) |
+| `POST /api/redaction/articles/{id}/cacher` | publié → caché (admin) |
 | `POST /api/redaction/articles/{id}/refuser` | soumis → refusé (admin), avec `{ "commentaire": "…" }` |
 
 Une action qui ne correspond pas au statut de l'article répond **409** (« Impossible : l'article est … ») :
-par exemple publier un brouillon, ou modifier un article soumis. Supprimer un article publié sans être admin
+par exemple cacher un brouillon, ou modifier un article soumis sans être admin. Supprimer un article publié sans être admin
 répond aussi 409. Une analyse qui n'est pas la sienne, insérée dans un article, répond 422. Le message de
 l'API s'affiche sous les boutons.
 
