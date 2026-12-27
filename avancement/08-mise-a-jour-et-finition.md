@@ -15,9 +15,11 @@
 - **Données sous les graphiques** : tableau et export CSV.
 - **Panne de l'API** : l'offre gratuite de Render s'endort et met environ 50 s à repartir. Le site lit la copie JSON si
   l'API n'a pas répondu en 1,5 s ; les articles ont aussi leur copie.
+- **Gestion des articles** : un admin prépare, publie, modifie, cache, republie ou supprime tous les articles depuis le
+  tableau de bord, avec un aperçu (statut `cache`, route `/cacher`).
 - **Accessibilité** : audit axe-core sur cinq pages publiques, ordinateur et mobile, sans erreur restante.
 - **API** : réponses compressées, 10 essais de mot de passe au plus en 5 minutes.
-- Tests : 55 (site), 17 (API), 31 (pipeline).
+- Tests : 55 (site), 18 (API), 31 (pipeline).
 
 **Ce que montrent les données**
 - Sur 17 hivers (2008-09 → 2025-26, sans 2020-21), aucun facteur pris seul n'a de lien net avec le pic : efficacité du

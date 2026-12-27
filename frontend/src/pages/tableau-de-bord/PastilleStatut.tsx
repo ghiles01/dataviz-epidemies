@@ -1,4 +1,4 @@
-/** Pastille du statut d'un article : ✎ Brouillon, ⏳ Soumis, ✓ Publié, × Refusé (maquette 5). */
+/** Pastille du statut d'un article : ✎ Brouillon, ⏳ Soumis, ✓ Publié, × Refusé (maquette 5), ○ Caché. */
 import type { StatutArticle } from '../../api/types'
 
 const STATUTS: Record<StatutArticle, { libelle: string; icone: string }> = {
@@ -6,6 +6,7 @@ const STATUTS: Record<StatutArticle, { libelle: string; icone: string }> = {
   soumis: { libelle: 'Soumis', icone: '⏳' },
   publie: { libelle: 'Publié', icone: '✓' },
   refuse: { libelle: 'Refusé', icone: '×' },
+  cache: { libelle: 'Caché', icone: '○' },
 }
 
 export default function PastilleStatut({ statut }: { statut: StatutArticle }) {

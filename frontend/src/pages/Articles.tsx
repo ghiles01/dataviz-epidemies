@@ -35,7 +35,16 @@ export default function Articles() {
   const [recherche, setRecherche] = useState('')
 
   useEffect(() => {
-    lireArticlesPublies().then(setArticles)
+    let actif = true
+    let depuisApi = false
+    const afficher = (liste: Article[]) => actif && setArticles(liste)
+    lireArticlesPublies((liste) => {
+      depuisApi = true
+      afficher(liste)
+    }).then((liste) => !depuisApi && afficher(liste))
+    return () => {
+      actif = false
+    }
   }, [])
 
   const tries = useMemo(

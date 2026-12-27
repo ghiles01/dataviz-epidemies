@@ -50,7 +50,7 @@ class AnalyseLue(AnalyseCreee):
 
 
 # ---- Articles
-Statut = Literal["brouillon", "soumis", "publie", "refuse"]
+Statut = Literal["brouillon", "soumis", "publie", "refuse", "cache"]
 
 
 class ArticleCree(Modele):

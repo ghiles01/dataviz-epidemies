@@ -920,7 +920,7 @@
           "articles (rédaction)"
         ],
         "summary": "Modifier",
-        "description": "Modifier un brouillon ou un article refusé (qui redevient brouillon).",
+        "description": "Modifier un brouillon ou un article refusé (qui redevient brouillon). Un admin modifie tous les articles :\nceux qui sont soumis, publiés ou cachés gardent leur statut.",
         "operationId": "modifier_api_redaction_articles__article_id__patch",
         "security": [
           {
@@ -1063,7 +1063,56 @@
           "articles (rédaction)"
         ],
         "summary": "Publier",
+        "description": "Mettre en ligne. Un article caché garde sa date de publication : il reprend sa place dans la liste.",
         "operationId": "publier_api_redaction_articles__article_id__publier_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "article_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Article Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArticleLu"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/redaction/articles/{article_id}/cacher": {
+      "post": {
+        "tags": [
+          "articles (rédaction)"
+        ],
+        "summary": "Cacher",
+        "description": "Retirer un article du site sans le supprimer.",
+        "operationId": "cacher_api_redaction_articles__article_id__cacher_post",
         "security": [
           {
             "HTTPBearer": []
@@ -1296,7 +1345,8 @@
               "brouillon",
               "soumis",
               "publie",
-              "refuse"
+              "refuse",
+              "cache"
             ],
             "title": "Statut"
           },

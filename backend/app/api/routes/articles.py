@@ -1,6 +1,8 @@
 """Articles : lecture publique, rédaction et validation.
 
 Cycle de vie : brouillon -> soumis -> publie (admin) ou refuse (admin) -> modifié -> brouillon.
+Un admin peut aussi publier sans passer par « soumis », modifier un article en ligne, le cacher (« cache » : hors du
+site, sans rien perdre) puis le publier de nouveau.
 - /api/articles                public : seulement les articles publiés ;
 - /api/redaction/articles      comptes : rédaction, soumission, validation (admin).
 """
@@ -101,9 +103,11 @@ def detail(article_id: int, utilisateur: Utilisateur = Depends(utilisateur_coura
 @routeur_redaction.patch("/{article_id}", response_model=ArticleLu)
 def modifier(article_id: int, donnees: ArticleModifie, utilisateur: Utilisateur = Depends(utilisateur_courant),
              session: Session = Depends(obtenir_session)):
-    """Modifier un brouillon ou un article refusé (qui redevient brouillon)."""
+    """Modifier un brouillon ou un article refusé (qui redevient brouillon). Un admin modifie tous les articles :
+    ceux qui sont soumis, publiés ou cachés gardent leur statut."""
     article = lire(session, article_id, utilisateur)
-    exiger_statut(article, "brouillon", "refuse")
+    if utilisateur.role != "admin":
+        exiger_statut(article, "brouillon", "refuse")
     changements = donnees.model_dump(exclude_unset=True)
     if "analyse_id" in changements:
         verifier_analyse(session, changements["analyse_id"], utilisateur)
@@ -111,7 +115,8 @@ def modifier(article_id: int, donnees: ArticleModifie, utilisateur: Utilisateur 
         verifier_texte(session, changements["texte"], utilisateur)
     for cle, valeur in changements.items():
         setattr(article, cle, valeur)
-    article.statut = "brouillon"
+    if article.statut == "refuse":
+        article.statut = "brouillon"
     session.commit()
     return ArticleLu.depuis(article)
 
@@ -138,9 +143,22 @@ def soumettre(article_id: int, utilisateur: Utilisateur = Depends(utilisateur_co
 
 @routeur_redaction.post("/{article_id}/publier", response_model=ArticleLu)
 def publier(article_id: int, admin: Utilisateur = Depends(admin_courant), session: Session = Depends(obtenir_session)):
+    """Mettre en ligne. Un article caché garde sa date de publication : il reprend sa place dans la liste."""
     article = lire(session, article_id, admin)
-    exiger_statut(article, "soumis")
-    article.statut, article.publie_le, article.commentaire_admin = "publie", datetime.now(timezone.utc), None
+    exiger_statut(article, "brouillon", "soumis", "refuse", "cache")
+    if article.statut != "cache" or article.publie_le is None:
+        article.publie_le = datetime.now(timezone.utc)
+    article.statut, article.commentaire_admin = "publie", None
+    session.commit()
+    return ArticleLu.depuis(article)
+
+
+@routeur_redaction.post("/{article_id}/cacher", response_model=ArticleLu)
+def cacher(article_id: int, admin: Utilisateur = Depends(admin_courant), session: Session = Depends(obtenir_session)):
+    """Retirer un article du site sans le supprimer."""
+    article = lire(session, article_id, admin)
+    exiger_statut(article, "publie")
+    article.statut = "cache"
     session.commit()
     return ArticleLu.depuis(article)
 

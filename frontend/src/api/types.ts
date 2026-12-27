@@ -113,7 +113,7 @@ export interface ProprietesRegion {
 }
 export type ContoursRegions = FeatureCollection<Geometry, ProprietesRegion>
 
-export type StatutArticle = 'brouillon' | 'soumis' | 'publie' | 'refuse'
+export type StatutArticle = 'brouillon' | 'soumis' | 'publie' | 'refuse' | 'cache'
 
 /** Graphique enregistré par un analyste : le type de graphique et ses réglages (voir charts/registre.ts). */
 export interface Analyse {
